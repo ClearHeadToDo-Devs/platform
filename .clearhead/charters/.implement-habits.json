@@ -115,6 +115,13 @@
         "by": "agent:pi",
         "text": "Draft passes the Core gate in UTC, Los Angeles and Tokyo. Stamps inline or named trees with stable UUIDs, rewrites internal waits, rejects E002/E009 and unwritten IDs, and leaves an existing tree intact. Native lineage uses native_occurrence, not legacy Plan fields. Workspace catch-up and persistence are not wired yet."
       }
+    ],
+    "01a2236d-113c-7102-9544-4fdffa92dff8": [
+      {
+        "at": "2026-11-28T19:17:45Z",
+        "by": "agent:claude",
+        "text": "Already fixed by Core f95d1c1 (run 20261128-064912/7): apply_sidecars compares each fact before marking dirty; covered by a_same_frame_block_pull_does_not_rewrite_unchanged_sidecar_facts. Checked by the facilitator 2026-11-28."
+      }
     ]
   }
 }
