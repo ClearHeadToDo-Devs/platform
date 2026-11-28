@@ -1,2 +1,5 @@
 # verdict: human agrees with the review (2026-11-28T18:30:46+00:00)
 note: Darrion, 2026-11-28: approves the code (it looks right); concern is the calendar module's size, taken up as =calendar-sync-shape and platform Decision 64.
+
+# finding 6#1: human agrees (2026-11-28T18:30:48+00:00)
+note: Fixed in f95d1c1; Darrion approved the code.
