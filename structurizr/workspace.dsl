@@ -188,6 +188,7 @@ workspace "ClearHead Platform" "Structural architecture and dependency awareness
             element "External" {
                 background #6b7280
                 color #ffffff
+                shape Ellipse
             }
             element "Container" {
                 background #438dd5
