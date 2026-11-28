@@ -32,6 +32,12 @@ person as a human user, but an agent uses ClearHead the way a person does,
 through the same commands and plaintext, rather than being a system ClearHead
 integrates with. This is the model's one deliberate departure from C4.
 
+Two scopes have more than one view: the system has two container views (02,
+runtime dependencies; 07, data boundaries) and the CLI three component views
+(03 to 05). Each shows one concern, which keeps it readable; one view per
+scope would draw all of them on one diagram. A viewer that zooms between
+levels offers a choice where a scope has several views.
+
 Core is a linked library, not a separately running container, so, as C4 draws
 a library, its components appear inside each executable that links it.
 [`core.dsl`](core.dsl) defines them once, and both containers include it: with
