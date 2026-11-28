@@ -12,6 +12,21 @@ This document records decisions that bind more than one repository: the specific
 
 ---
 
+## Decision 64: Habits and Actions Mirror Calendar Events; "Plan" Goes
+
+Decided by Darrion on 2026-11-28, cutting calendar sync down (assistant discussions/calendar-sync-shape.md).
+ClearHead's nouns are Habits and Actions; iCalendar's noun is the event, and each term is used only on its own
+side. Sync is a mirror: a recurring event converts to and from a Habit, a one-off event to and from an Action's
+block. A recurring event created in a calendar app becomes a Habit. "Plan" leaves the codebase, CLI and
+specification in favour of Habit (and Action), including `clearhead plan --rrule`.
+
+**Consequence:** the legacy recurring-Plan sync path (about 2,050 non-test lines in Core, measured 2026-11-28)
+retires once existing vdir series migrate, and the one-off and Habit paths share one conversion and merge.
+
+**Trade-off:** a broad rename across specification, Core, CLI and editors before 1.0, where redesign is free.
+
+---
+
 ## Decision 63: The Structurizr Model Is Part of How We Work
 
 Decided by Darrion on 2026-11-27, after the model was found two months behind
