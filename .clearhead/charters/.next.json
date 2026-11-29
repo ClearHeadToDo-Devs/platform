@@ -586,6 +586,13 @@
         "by": "agent:claude",
         "text": "NEEDS DECISION: two complete drafts exist (branches c4-one-structure-steward, c4-one-structure); both pass the done criteria. Choice and comparison in docs/c4-drafts-hold.md. Tag moved +orchestrator to +human: Decision 63 needs Darrion's review before landing, and a third worker run would only add a draft."
       }
+    ],
+    "01a228cd-acba-7770-ae43-22625474321d": [
+      {
+        "at": "2026-11-29T19:35:46Z",
+        "by": "agent:claude",
+        "text": "Landed locally in 2d5a584: Decision 67 added, LSP-to-parser arrow removed from structurizr. Not pushed: Darrion reviews first (Decision 63). Code move filed in clearhead-cli. Open: read --query not addressed; DSL not validated (no structurizr-cli here)."
+      }
     ]
   }
 }
