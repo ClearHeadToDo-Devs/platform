@@ -574,6 +574,13 @@
         "by": "agent:claude",
         "text": "Grammar released 2026-11-29: tree-sitter-actions v0.14.0 tagged and pushed (3873c04); crates.io publish waits on Darrion's environment approval (=approve-tsa-0-14). Core step filed as =core-uuid-ref-resolver in clearhead-core, not started: it needs 0.14.0 on crates.io. Measured with a local patch: the only red test is snapshots_from_examples with_short_uuid (stale snapshot, fixture now uses #). Core 9d4c699 stays unpushed until that step lands, since the pre-push gate is red."
       }
+    ],
+    "01a226e3-fdf9-7001-be03-87e4a3a248cb": [
+      {
+        "at": "2026-11-29T10:47:46Z",
+        "by": "agent:claude",
+        "text": "Duplicate drafts: branch c4-one-structure (d9b1fc6, 10:42) was committed minutes before the steward wake; the steward drafted the same work as c4-one-structure-steward (c14af2f). Both export cleanly; steward's passes the c4.nvim smoke test (38 elements, 6 views), has all 20 source links resolving at origin/main, unmodelled clean, Decision 66. Darrion: pick one to review; the other is deleted. Not landed."
+      }
     ]
   }
 }
