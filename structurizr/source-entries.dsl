@@ -1,38 +1,26 @@
-// Optional reading entry points for first-party architectural components.
-// These are starts, not exhaustive ownership maps.
+// Source entries: each component's module path, so per-box git metrics can follow it.
+// Entries are starts for reading, not exhaustive ownership maps.
 
-// CLI composition and native delivery
 !element cliCommands {
     url "https://github.com/ClearHeadToDo-Devs/clearhead-core/tree/main/crates/clearhead-cli/src/cli"
+}
+
+!element cliArgparser {
+    url "https://github.com/ClearHeadToDo-Devs/clearhead-core/blob/main/crates/clearhead-cli/src/argparser.rs"
 }
 
 !element cliQuery {
     url "https://github.com/ClearHeadToDo-Devs/clearhead-core/tree/main/crates/clearhead-cli/src/query"
 }
 
-!element cliGateway {
-    url "https://github.com/ClearHeadToDo-Devs/clearhead-core/blob/main/crates/clearhead-cli/src/filesystem/mod.rs"
+!element cliDisplay {
+    url "https://github.com/ClearHeadToDo-Devs/clearhead-core/tree/main/crates/clearhead-cli/src/display"
 }
 
-!element cliLoader {
-    url "https://github.com/ClearHeadToDo-Devs/clearhead-core/blob/main/crates/clearhead-cli/src/filesystem/mounts.rs"
+!element cliFilesystem {
+    url "https://github.com/ClearHeadToDo-Devs/clearhead-core/tree/main/crates/clearhead-cli/src/filesystem"
 }
 
-!element cliDurability {
-    url "https://github.com/ClearHeadToDo-Devs/clearhead-core/blob/main/crates/clearhead-cli/src/filesystem/durability.rs"
-}
-
-!element cliCalendarDelivery {
-    url "https://github.com/ClearHeadToDo-Devs/clearhead-core/blob/main/crates/clearhead-cli/src/filesystem/calendar.rs"
-}
-
-// Core internals, once for each container that links Core
-!var CORE core
-!include core-source-entries.dsl
-!var CORE lspCore
-!include core-source-entries.dsl
-
-// Language server composition
 !element lspProtocol {
     url "https://github.com/ClearHeadToDo-Devs/clearhead-core/blob/main/crates/clearhead-cli/src/lsp/handlers.rs"
 }
@@ -42,5 +30,53 @@
 }
 
 !element lspFs {
-    url "https://github.com/ClearHeadToDo-Devs/clearhead-core/blob/main/crates/clearhead-cli/src/filesystem/mounts.rs"
+    url "https://github.com/ClearHeadToDo-Devs/clearhead-core/tree/main/crates/clearhead-cli/src/filesystem"
+}
+
+!element coreWorkspace {
+    url "https://github.com/ClearHeadToDo-Devs/clearhead-core/tree/main/crates/clearhead-core/src/workspace"
+}
+
+!element coreActions {
+    url "https://github.com/ClearHeadToDo-Devs/clearhead-core/tree/main/crates/clearhead-core/src/workspace/actions"
+}
+
+!element coreCalendar {
+    url "https://github.com/ClearHeadToDo-Devs/clearhead-core/tree/main/crates/clearhead-core/src/workspace/calendar"
+}
+
+!element coreDomain {
+    url "https://github.com/ClearHeadToDo-Devs/clearhead-core/tree/main/crates/clearhead-core/src/domain"
+}
+
+!element coreReference {
+    url "https://github.com/ClearHeadToDo-Devs/clearhead-core/blob/main/crates/clearhead-core/src/reference.rs"
+}
+
+!element coreRdf {
+    url "https://github.com/ClearHeadToDo-Devs/clearhead-core/tree/main/crates/clearhead-core/src/rdf"
+}
+
+!element coreContracts {
+    url "https://github.com/ClearHeadToDo-Devs/clearhead-core/blob/main/crates/clearhead-core/src/config.rs"
+}
+
+!element nvimCommands {
+    url "https://github.com/ClearHeadToDo-Devs/clearhead.nvim/blob/main/lua/clearhead/command.lua"
+}
+
+!element nvimLsp {
+    url "https://github.com/ClearHeadToDo-Devs/clearhead.nvim/blob/main/lua/clearhead/lsp.lua"
+}
+
+!element nvimQuery {
+    url "https://github.com/ClearHeadToDo-Devs/clearhead.nvim/blob/main/lua/clearhead/query.lua"
+}
+
+!element nvimViews {
+    url "https://github.com/ClearHeadToDo-Devs/clearhead.nvim/blob/main/lua/clearhead/view.lua"
+}
+
+!element nvimNotes {
+    url "https://github.com/ClearHeadToDo-Devs/clearhead.nvim/blob/main/lua/clearhead/notes.lua"
 }

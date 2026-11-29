@@ -12,6 +12,25 @@ This document records decisions that bind more than one repository: the specific
 
 ---
 
+## Decision 66: One C4 Chain; a Container Is What Exists Separately
+
+Decided by Darrion on 2026-11-29 (assistant discussions/c4-in-nvim.md), after seven views, three of them of one
+scope, left no single answer to "what is the next level below this box". The Structurizr model is one chain: one
+system context view, one container view, and one component view per container that has components, so each element
+has at most one view below it. A **container** is what someone might have on their computer separately, running or
+just existing: `clearhead`, `clearhead-lsp`, `clearhead.nvim`, `clearhead.vscode`, `clearhead-core`,
+`tree-sitter-actions`, `specifications`, the workspace files and the plans vdir. A **component** is a module of a
+container (Rust modules, Lua modules). Themes (Clean Architecture layer, data stores, authority, projection) stay
+as tags and styles, not views. Core is no longer drawn inside the CLI and the LSP: they point to it. The RDF graph
+stays a component of the CLI, since it runs as `clearhead query`, and becomes a container if it becomes separately
+usable. Builds on [Decision 63](#decision-63-the-structurizr-model-is-part-of-how-we-work).
+
+**Trade-off:** the Clean Architecture seam (decision versus delivery) is no longer a view of its own, so it is read
+from colour on the Core and CLI views; and a component is a module, so finer boxes (Core's effect port, the Topiary
+formatter) are text in a box's detail, not boxes.
+
+---
+
 ## Decision 65: A UUID Reference Starts With `#`; a Bare Reference Is an Alias
 
 Decided by Darrion on 2026-11-29 (assistant discussions/hex-alias-paths.md), after the grammar read `<a00000a00/a`

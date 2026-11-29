@@ -6,15 +6,22 @@ Every relationship arrow means that the source knows about, invokes, implements,
 or otherwise depends on the target. Response messages and bidirectional data
 flow do not reverse those arrows.
 
-The seven views use progressive disclosure:
+There is one chain of views, one level below each, and each element has at most
+one view at the next level:
 
-1. System context
-2. Runtime container dependencies
-3. CLI composition
-4. Clean Architecture layers inside Core
-5. The decision/delivery boundary
-6. The editor-independent language server
-7. Authority and projection data boundaries
+1. `01-SystemContext`: ClearHead and who depends on it
+2. `02-Containers`: what exists separately
+3. one component view per container that has components: `03-Cli`,
+   `04-LanguageServer`, `05-Core`, `06-Neovim`
+
+A **container** is what someone might have on their computer separately,
+running or just existing: the `clearhead` CLI, `clearhead-lsp`, `clearhead.nvim`,
+`clearhead.vscode`, `clearhead-core` (the library), `tree-sitter-actions` (the
+parser), `specifications`, the workspace files and the plans vdir. A
+**component** is a module of a container: Rust modules for Rust containers, Lua
+modules for the plugin. A theme (data boundaries, the decision/delivery seam)
+is a tag and a style on this one structure, not a view of its own. See
+[Decision 66](../docs/DECISIONS.md).
 
 Runtime order is deliberately separate. See the
 [Mermaid workflow diagrams](../docs/workflows.md) for editing, durable mutation,
@@ -25,29 +32,22 @@ grey elements are framework details, gold elements adapt representations,
 orange elements adapt native interfaces, green elements contain application
 policy, dark green is the domain, and purple elements are host-neutral ports.
 Dashed borders indicate I/O or projected data, while a thick green store border
-marks authoritative data.
+marks authoritative data (the Data Store, Authority and Projection tags).
 
 A software or LLM agent is drawn as a person, with a robot shape. C4 defines a
 person as a human user, but an agent uses ClearHead the way a person does,
 through the same commands and plaintext, rather than being a system ClearHead
 integrates with. This is the model's one deliberate departure from C4.
 
-Two scopes have more than one view: the system has two container views (02,
-runtime dependencies; 07, data boundaries) and the CLI three component views
-(03 to 05). Each shows one concern, which keeps it readable; one view per
-scope would draw all of them on one diagram. A viewer that zooms between
-levels offers a choice where a scope has several views.
+Core is a container of its own, not drawn inside the binaries that link it:
+the CLI and the language server have arrows to it. Both binaries come from the
+`clearhead-cli` crate, which is why `filesystem` is a box in the CLI and again
+in the language server; the RDF graph is a component of the CLI because it runs
+as `clearhead query`, and could become a container if it becomes separately
+usable.
 
-Core is a linked library, not a separately running container, so, as C4 draws
-a library, its components appear inside each executable that links it.
-[`core.dsl`](core.dsl) defines them once, and both containers include it: with
-the identifier prefix `core` in the CLI and `lspCore` in the language server.
-The language server view shows the Core components that server calls. The
-shared filesystem adapter is still one box in the language server: it is a
-module of the `clearhead-cli` crate that builds both binary targets.
-
-First-party components in the detailed CLI, Core, and LSP views carry a
-clickable URL to one **primary source entry**. The links live together in
+Every component carries a
+clickable URL to one **primary source entry**, the path of its module. The links live together in
 [`source-entries.dsl`](source-entries.dsl), leaving the structural definitions
 legible. Each answers “where should I start reading?”; it is deliberately
 neither an exhaustive file inventory nor a claim that every implementation

@@ -15,31 +15,25 @@ workspace "ClearHead Platform" "Structural architecture and dependency awareness
         rdfConsumers = softwareSystem "RDF consumers" "Independent SPARQL engines, graph stores, and data pipelines that consume ClearHead exports." "External"
         git = softwareSystem "Git" "Version control for a workspace; configured to merge .actions files through ClearHead's merge driver." "External"
 
+        // A container is something someone might have on their computer separately, running or just existing.
         clearhead = softwareSystem "ClearHead" "Local-first intention management over an authoritative plaintext workspace." {
             nvimPlugin = container "clearhead.nvim" "Commands, views and save orchestration inside Neovim." "Lua, Neovim plugin" "Driver" {
-                properties {
-                    "Detail" "Editor adapter that provides the :Clearhead command tree, <Plug> mappings, query, notes and command-output views, syntax support, and save/mutate/reload orchestration."
-                }
+                nvimCommands = component "Command tree" "The :Clearhead command tree, <Plug> mappings, and save/mutate/reload orchestration." "Lua" "Driver"
+                nvimLsp = component "LSP setup" "Starts and configures the language server client." "Lua" "Driver"
+                nvimQuery = component "Query runner" "Runs saved and ad hoc queries through the CLI." "Lua" "Driver"
+                nvimViews = component "Result views" "Renders text, tree and graph views of command and query output." "Lua" "Driver"
+                nvimNotes = component "Notes" "Captures and shows notes on the entity under the cursor." "Lua" "Driver"
             }
 
-            cli = container "clearhead" "Synchronous command binary from clearhead-cli; composes its cli and query frontends with the shared filesystem adapter and pure Core." "Rust, clearhead-cli crate" "Driver" {
-                group "Drivers" {
-                    cliCommands = component "Command interface" "Adapts terminal commands and machine-readable requests to application operations." "Rust, clap" "Driver"
-                    cliQuery = component "Query host" "Composes workspace loading, RDF publication, presentation, and optional one-shot SPARQL." "Rust, optional Oxigraph" "Driver,Optional"
-                }
-
-                group "Native interface adapters — clearhead-cli/filesystem" {
-                    cliGateway = component "Workspace gateway" "Composes native loading and delivery around Core's host-neutral contracts." "Rust" "Interface Adapter"
-                    cliLoader = component "Mount and snapshot adapter" "Maps physical mounts and bytes to Core resource snapshots and revisions." "Rust" "Interface Adapter,IO"
-                    cliDurability = component "Durability adapter" "Maps Core effects to precondition checks, additive delivery, fsync, and atomic single-file writes; interrupted batches remain recoverable without a journal." "Rust" "Interface Adapter,IO"
-                    cliCalendarDelivery = component "Calendar filesystem adapter" "Maps VTODO vdir resources to Core calendar observations and prepared effects." "Rust" "Interface Adapter,IO"
-                }
-
-                !var CORE core
-                !include core.dsl
+            cli = container "clearhead" "Synchronous command binary from the clearhead-cli crate." "Rust, clearhead-cli crate" "Driver" {
+                cliCommands = component "Command interface" "Adapts terminal commands and machine-readable requests to application operations." "Rust, clap" "Driver"
+                cliArgparser = component "Argument parser" "Defines the command grammar and its typed requests." "Rust, clap" "Driver"
+                cliQuery = component "Query host" "Composes workspace loading, RDF publication, and optional one-shot SPARQL. Could become its own container if it becomes separately usable." "Rust, optional Oxigraph" "Driver,Optional"
+                cliDisplay = component "Display" "Renders detail and tree output for people." "Rust" "Driver"
+                cliFilesystem = component "Filesystem adapter" "Maps mounts, snapshots, effects and VTODO files to Core's host-neutral contracts, with revision checks, additive delivery, fsync and atomic writes." "Rust" "Interface Adapter,IO"
             }
 
-            lsp = container "clearhead-lsp" "Separate stdio binary from clearhead-cli; shares the crate's filesystem adapter and Core dependency but does not call the CLI frontend or depend on an editor." "Rust, clearhead-cli crate, Tokio, Tower LSP" "Driver" {
+            lsp = container "clearhead-lsp" "Separate stdio binary from the clearhead-cli crate; shares the crate's filesystem module but does not call the CLI frontend or depend on an editor." "Rust, clearhead-cli crate, Tokio, Tower LSP" "Driver" {
                 lspProtocol = component "LSP protocol adapter" "Turns LSP requests into editor operations." "Rust, Tokio, Tower LSP" "Driver" {
                     properties {
                         "Detail" "Adapts standard JSON-RPC requests to editor analysis providers."
@@ -55,19 +49,43 @@ workspace "ClearHead Platform" "Structural architecture and dependency awareness
                         "Detail" "Loads native workspace context, and stamps sidecars on save, through the clearhead-cli crate's filesystem module, shared with the command binary."
                     }
                 }
-
-                !var CORE lspCore
-                !include core.dsl
             }
 
-            workspaceFiles = container "Workspace files" "The plaintext workspace: the source of truth." "Markdown, .actions, JSON, SPARQL" "Data Store,Authority" {
+            vscode = container "clearhead.vscode" "Visual Studio Code extension; a repository stub so far, with no code to depend on." "TypeScript, VS Code extension" "Driver"
 
-                properties {
-
-                    "Detail" "Authoritative human-readable charters, objectives, actions, habits files, sidecars with notes, configuration, saved SPARQL, and UUID-addressed archived facts."
-
+            core = container "clearhead-core" "The library both binaries link: Core decides, adapters deliver. Performs no filesystem or network I/O." "Rust library, clearhead-core crate" {
+                coreWorkspace = component "Workspace" "Assembles workspace files into the domain model, decides mutations, and defines the resource/effect port." "Pure Rust" "Application" {
+                    properties {
+                        "Detail" "Assembles actions, habits files, charters, objectives, sidecars, manifests, templates, and archived facts into the domain model; decides action, charter, archive, and transaction changes; defines logical locations, snapshots, revisions, prepared mutations, and effect batches; projects charters to charters.schema.json."
+                    }
                 }
+                coreActions = component "Actions language adapter" "Parses, lints, diffs, merges and formats .actions." "Rust" "Representation Adapter" {
+                    properties {
+                        "Detail" "Parses, lints, diffs, merges by UUID, and formats the .actions representation; reads action notes through the CommonMark parser and formats through the optional Topiary engine."
+                    }
+                }
+                coreCalendar = component "Calendar adapter" "Parses and renders VTODO resources; decides recurrence projection and reconciliation." "Pure Rust, RFC 5545" "Representation Adapter"
+                coreDomain = component "Domain model" "Objectives, charters, habits, actions and their states." "Pure Rust" "Domain" {
+                    properties {
+                        "Detail" "Owns Objective, Charter, Habit, Action, lifecycle state, written time bounds, Habit slot identity, diff, filter, and update semantics. Plans are projections of Habits and Action blocks."
+                    }
+                }
+                coreReference = component "Reference resolution" "Resolves UUIDs, prefixes, aliases and paths." "Pure Rust" "Application" {
+                    properties {
+                        "Detail" "Resolves UUID, prefix, alias, path and predecessor references across the domain model and workspace."
+                    }
+                }
+                coreRdf = component "RDF publication adapter" "Projects the domain model to the application graph (app: vocabulary) as deterministic database-free quads and serializations; publishes no undeclared charter id." "Pure Rust, RDF" "Representation Adapter"
+                coreContracts = component "Contracts and configuration" "Defines shared configuration semantics, typed verb outcomes, schema export and telemetry." "Pure Rust" "Port"
+            }
 
+            tsActions = container "tree-sitter-actions" "The .actions grammar and its queries: the parser Core builds on." "tree-sitter" "Framework"
+            specs = container "specifications" "The published specification: schemas, ontology and prose that implementations conform to." "Markdown, JSON Schema, RDF" "Data Store"
+
+            workspaceFiles = container "Workspace files" "The plaintext workspace: the source of truth." "Markdown, .actions, JSON, SPARQL" "Data Store,Authority" {
+                properties {
+                    "Detail" "Authoritative human-readable charters, objectives, actions, habits files, sidecars with notes, configuration, saved SPARQL, and UUID-addressed archived facts."
+                }
             }
             plansVdir = container "Plans vdir" "Server-agnostic interoperability boundary for VTODO projections: a recurring Plan projects a Habit, a one-off Plan an Action's @ block." "iCalendar VTODO files" "Data Store,Projection"
         }
@@ -77,10 +95,17 @@ workspace "ClearHead Platform" "Structural architecture and dependency awareness
         agent -> cliCommands "Depends on command and machine-readable output contracts"
         agent -> workspaceFiles "Depends on the plaintext contract"
 
-        nvimPlugin -> neovim "Depends on editor APIs"
-        nvimPlugin -> lspProtocol "Depends on the standard LSP port" "LSP JSON-RPC over stdio"
-        nvimPlugin -> cliCommands "Depends on the public command interface" "subprocess"
-        nvimPlugin -> workspaceFiles "Depends on the editable plaintext representation"
+        nvimCommands -> neovim "Depends on editor APIs"
+        nvimCommands -> nvimLsp "Starts the language client with"
+        nvimCommands -> nvimQuery "Runs queries with"
+        nvimCommands -> nvimNotes "Captures notes with"
+        nvimCommands -> cliCommands "Depends on the public command interface" "subprocess"
+        nvimCommands -> workspaceFiles "Depends on the editable plaintext representation"
+        nvimLsp -> lspProtocol "Depends on the standard LSP port" "LSP JSON-RPC over stdio"
+        nvimQuery -> cliCommands "Depends on the public command interface" "subprocess"
+        nvimViews -> nvimQuery "Renders results of"
+        nvimViews -> cliCommands "Depends on the public command interface" "subprocess"
+        nvimNotes -> cliCommands "Depends on the public command interface" "subprocess"
         lspClients -> lspProtocol "Depend on the standard LSP port" "LSP JSON-RPC over stdio"
 
         calendarSync -> plansVdir "Depends on the standard filesystem vdir" "iCalendar VTODO"
@@ -88,48 +113,45 @@ workspace "ClearHead Platform" "Structural architecture and dependency awareness
         rdfConsumers -> cliQuery "Depend on the RDF publication interface" "TriG, N-Quads, JSON-LD"
         git -> cliCommands "Invokes the .actions merge driver" "clearhead merge-actions %O %A %B"
 
-        cliCommands -> cliGateway "Uses native workspace operations"
+        cliCommands -> cliArgparser "Parses commands with"
+        cliCommands -> cliFilesystem "Uses native workspace operations"
         cliCommands -> cliQuery "Uses query and publication capabilities"
-        cliCommands -> coreMutation "Invokes application use cases"
+        cliCommands -> cliDisplay "Renders output with"
+        cliCommands -> coreWorkspace "Invokes application use cases"
         cliCommands -> coreContracts "Depends on typed requests and outcomes"
         cliCommands -> coreActions "Invokes the semantic .actions merge"
-
-        cliQuery -> cliLoader "Uses workspace snapshots"
+        cliQuery -> cliArgparser "Depends on typed query requests"
+        cliQuery -> cliFilesystem "Uses workspace snapshots"
         cliQuery -> coreRdf "Uses canonical RDF publication"
-
-        cliGateway -> cliLoader "Uses native snapshot acquisition"
-        cliGateway -> cliDurability "Uses native effect delivery"
-        cliGateway -> cliCalendarDelivery "Uses calendar filesystem delivery"
-        cliGateway -> coreMutation "Invokes mutation decisions"
-        cliGateway -> coreEffects "Implements the resource/effect port"
-        cliGateway -> coreContracts "Depends on host-neutral workspace contracts"
-
-        cliLoader -> workspaceFiles "Reads physical workspace resources"
-        cliLoader -> plansVdir "Reads physical calendar resources"
-        cliLoader -> coreEffects "Produces snapshots and revisions defined by"
-        cliLoader -> coreWorkspace "Uses pure workspace assembly"
-
-        cliDurability -> workspaceFiles "Delivers filesystem effects"
-        cliDurability -> plansVdir "Delivers calendar-file effects"
-        cliDurability -> coreEffects "Implements effect delivery defined by"
-
-        cliCalendarDelivery -> plansVdir "Reads and writes VTODO resources"
-        cliCalendarDelivery -> coreIcalendar "Uses VTODO representation logic"
-        cliCalendarDelivery -> coreCalendarPolicy "Invokes reconciliation policy"
-        cliCalendarDelivery -> cliDurability "Uses durable effect delivery"
-
-
+        cliFilesystem -> workspaceFiles "Reads and delivers physical workspace resources"
+        cliFilesystem -> plansVdir "Reads and writes physical calendar resources"
+        cliFilesystem -> coreWorkspace "Implements the resource/effect port and uses pure workspace assembly"
+        cliFilesystem -> coreCalendar "Uses VTODO representation and reconciliation policy"
 
         lspProtocol -> lspProviders "Delegates analysis to"
-        lspProtocol -> lspCoreActions "Diffs and formats with"
-        lspProtocol -> lspCoreReference "Resolves definitions with"
+        lspProtocol -> coreActions "Diffs and formats with"
+        lspProtocol -> coreReference "Resolves definitions with"
         lspProtocol -> lspFs "Loads the workspace and stamps sidecars with"
-        lspProviders -> lspCoreActions "Parses and lints with"
-        lspProviders -> lspCoreWorkspace "Checks workspace rules with"
+        lspProviders -> coreActions "Parses and lints with"
+        lspProviders -> coreWorkspace "Checks workspace rules with"
         lspProviders -> lspFs "Finds the workspace with"
-        lspProviders -> lspCoreActionsGrammar "Parses unsaved buffers with"
+        lspProviders -> tsActions "Parses unsaved buffers with"
         lspFs -> workspaceFiles "Reads; writes sidecars"
-        lspFs -> lspCoreWorkspace "Assembles the model with"
+        lspFs -> coreWorkspace "Assembles the model with"
+
+        coreWorkspace -> coreDomain "Produces the canonical in-memory model"
+        coreWorkspace -> coreActions "Depends on the actions representation adapter"
+        coreWorkspace -> coreCalendar "Depends on the calendar representation adapter"
+        coreWorkspace -> coreReference "Uses reference resolution"
+        coreWorkspace -> coreContracts "Depends on host-neutral configuration and outcomes"
+        coreActions -> coreDomain "Maps plaintext to and from domain entities"
+        coreActions -> tsActions "Depends on the concrete grammar"
+        coreCalendar -> coreDomain "Maps VTODO resources and policy to and from domain entities"
+        coreReference -> coreDomain "Depends on domain identities and relationships"
+        coreReference -> coreWorkspace "Resolves across the assembled workspace"
+        coreRdf -> coreDomain "Depends on the domain model"
+        coreRdf -> coreWorkspace "Reads the assembled workspace"
+        coreWorkspace -> specs "Conforms to the published schemas" "opt-in conformance tests"
 
         !include source-entries.dsl
     }
@@ -140,35 +162,28 @@ workspace "ClearHead Platform" "Structural architecture and dependency awareness
             autoLayout lr 450 300
         }
 
-        container clearhead "02-RuntimeDependencies" "Runtime containers and durable stores; every arrow means the source knows about or depends on the target." {
-            include person agent neovim lspClients nvimPlugin cli lsp workspaceFiles plansVdir calendarSync caldav rdfConsumers git
+        container clearhead "02-Containers" "What exists separately: the binaries, editor plugins, library, parser, specification and stores. Every arrow means the source knows about or depends on the target." {
+            include *
             autoLayout lr 450 300
         }
 
-        component cli "03-CliComposition" "How the CLI driver depends on native adapters, application policy, ports, and representations." {
-            include git cliCommands cliQuery cliGateway cliLoader cliDurability cliCalendarDelivery coreMutation coreCalendarPolicy coreEffects coreContracts coreWorkspace coreActions coreRdf workspaceFiles plansVdir
+        component cli "03-Cli" "Inside the clearhead command binary." {
+            include *
             autoLayout lr 450 300
         }
 
-        component cli "04-CleanArchitecture" "Dependency awareness across framework details, representation adapters, application policy, ports, and domain entities." {
-            include coreDomain coreMutation coreCalendarPolicy coreReference coreEffects coreContracts coreWorkspace coreActions coreIcalendar coreRdf coreActionsGrammar coreFormattingEngine coreMarkdownParser
+        component lsp "04-LanguageServer" "Inside clearhead-lsp; clients depend on the server, never the reverse." {
+            include *
             autoLayout lr 450 300
         }
 
-        component cli "05-DecisionDeliveryBoundary" "The native adapters that implement Core's resource/effect port without being known by Core." {
-            include cliGateway cliLoader cliDurability cliCalendarDelivery coreMutation coreCalendarPolicy coreEffects coreWorkspace coreIcalendar workspaceFiles plansVdir
+        component core "05-Core" "Inside clearhead-core, by responsibility; colour shows Clean Architecture layer." {
+            include *
             autoLayout lr 450 300
         }
 
-        component lsp "06-LanguageServer" "The server and the parts of the linked Core it calls; clients depend on the server, never the reverse." {
-            include nvimPlugin lspClients lspProtocol lspProviders lspFs lspCoreActions lspCoreWorkspace lspCoreReference lspCoreActionsGrammar workspaceFiles
-            exclude "relationship.tag==Core internal"
-            exclude "nvimPlugin -> workspaceFiles"
-            autoLayout lr 450 300
-        }
-
-        container clearhead "07-DataBoundaries" "Authority and projection stores with the independent tools that depend on their standard representations." {
-            include agent nvimPlugin cli lsp workspaceFiles plansVdir calendarSync caldav rdfConsumers
+        component nvimPlugin "06-Neovim" "Inside clearhead.nvim." {
+            include *
             autoLayout lr 450 300
         }
 

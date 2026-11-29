@@ -16,7 +16,7 @@ I/O. The native filesystem adapter — the `filesystem` module of the
 `clearhead-cli` crate — inventories files and executes prepared effects with
 per-resource revision compare-and-swap, additive effect ordering, fsync, and
 atomic rename; there is no lock or journal. Both native binaries are built
-from that one crate:
+from that one crate, and Core is a container of its own that they link:
 
 - `clearhead` owns synchronous terminal workflows, durable mutations, calendar
   reconciliation, RDF export, and optional ephemeral SPARQL.

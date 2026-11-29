@@ -9,8 +9,8 @@ Use C4's levels as progressive disclosure:
 
 - **System context:** Who depends on ClearHead, and which standards cross its
   boundary?
-- **Containers:** Which independently running applications and durable stores
-  participate?
+- **Containers:** What exists separately: binaries, plugins, the library, the
+  parser, the specification and the stores?
 - **Components:** Where does responsibility live inside one runtime?
 - **Code:** Read the source when a component boundary is no longer the useful
   unit of reasoning.
@@ -42,7 +42,7 @@ coupling.
 ## 3. Locate the seam
 
 The most important ClearHead boundary is **Core decides; adapters deliver**.
-Read the technical views by classifying each component:
+Read the component views by classifying each component:
 
 - **Pure (green):** deterministic model, parsing, projection, or decision logic
 - **I/O (orange):** filesystem discovery, observation, locking, journaling, or
