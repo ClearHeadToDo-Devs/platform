@@ -12,6 +12,27 @@ This document records decisions that bind more than one repository: the specific
 
 ---
 
+## Decision 65: A UUID Reference Starts With `#`; a Bare Reference Is an Alias
+
+Decided by Darrion on 2026-11-29 (assistant discussions/hex-alias-paths.md), after the grammar read `<a00000a00/a`
+as a short UUID followed by an error. Everywhere a reference is written (the DSL, frontmatter, CLI arguments), a
+UUID reference, full or a prefix of 4 or more hex characters, starts with `#`, as an id does in the DSL. A bare
+reference is always an alias or alias path, even when all hex. Names are never references; a client may search by
+name. Tools show each id's shortest unique prefix, never under 4. Specification cbed0c0.
+
+**Consequence:** the syntax decides what a reference matches, so the precedence of UUID over alias goes and a new id
+can no longer take over an alias reference that shares its prefix. Old bare UUID references stop resolving until
+W018's fix writes the `#`, which is the migration.
+
+**Trade-off:** `#` starts a comment in shells and YAML, so it is quoted there (`clearhead show '#01951111'`). No
+fixed length guarantees uniqueness: UUIDv7 ids share a timestamp prefix, and 59% of 1,384 real ids need more than
+8 characters, so an ambiguous prefix is an error, never a guess.
+
+**Alternatives:** patching the grammar to read a hex head before `/` as a path, or forbidding all-hex aliases; both
+keep the precedence rule, under which references drift as ids are added.
+
+---
+
 ## Decision 64: Habits and Actions Mirror Calendar Events; "Plan" Goes
 
 Decided by Darrion on 2026-11-28, cutting calendar sync down (assistant discussions/calendar-sync-shape.md).
