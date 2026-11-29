@@ -17,11 +17,13 @@ This document records decisions that bind more than one repository: the specific
 Decided by Darrion on 2026-11-29 (assistant discussions/parser-boundary.md), after the C4 drafts showed code outside
 Core reading the tree-sitter grammar for meaning. A Rust consumer that links Core, today the language server, parses
 and walks `.actions` only through Core's API; it does not depend on `tree-sitter-actions`, so the grammar's node names
-are Core's concern alone and the Structurizr arrow runs from the LSP to Core, not to the parser. An editor plugin is
+are Core's concern alone; once the code has moved, the Structurizr arrow runs from the LSP to Core, not the parser. An editor plugin is
 different: it installs the parser beside itself, may run without the CLI, and must not raise an error when the CLI is
-missing, so it may use the grammar directly, for highlighting and for its own queries. Those queries belong with the
-grammar (`tree-sitter-actions/queries/actions/`), not in the plugin. This is open, not decided: `clearhead read
---query` embeds its own tree-sitter queries, and whether it retires in favour of `clearhead query` was not addressed.
+missing, so it may use the grammar directly, for highlighting and for its own queries. Those queries ship with the
+grammar in `tree-sitter-actions/queries/actions/`, installed the standard way nvim-treesitter installs a parser's queries,
+and the plugin uses those where it can instead of writing its own in Lua. `clearhead read --query`, which embeds its
+own tree-sitter queries, retires in favour of `clearhead query`: overlapping interfaces are confusing and bug prone.
+The aim is a C4 structure where each arrow has one reason and each job one interface.
 Builds on [Decision 63](#decision-63-the-structurizr-model-is-part-of-how-we-work).
 
 **Trade-off:** Core must expose what the LSP now walks the tree for (the node at the cursor, buffer parsing), and how
