@@ -567,6 +567,13 @@
         "by": "agent:facilitator",
         "text": "Pilot accepted for lint file. Format, complete and merge-actions are later snapshot cases; no expansion was included in this cycle."
       }
+    ],
+    "01a224e4-1592-7ce3-92fd-77fded54682f": [
+      {
+        "at": "2026-11-29T05:08:18Z",
+        "by": "agent:claude",
+        "text": "Grammar released 2026-11-29: tree-sitter-actions v0.14.0 tagged and pushed (3873c04); crates.io publish waits on Darrion's environment approval (=approve-tsa-0-14). Core step filed as =core-uuid-ref-resolver in clearhead-core, not started: it needs 0.14.0 on crates.io. Measured with a local patch: the only red test is snapshots_from_examples with_short_uuid (stale snapshot, fixture now uses #). Core 9d4c699 stays unpushed until that step lands, since the pre-push gate is red."
+      }
     ]
   }
 }
