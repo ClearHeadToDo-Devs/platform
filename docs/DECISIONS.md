@@ -12,6 +12,24 @@ This document records decisions that bind more than one repository: the specific
 
 ---
 
+## Decision 67: A Consumer That Links Core Reads `.actions` Only Through Core
+
+Decided by Darrion on 2026-11-29 (assistant discussions/parser-boundary.md), after the C4 drafts showed code outside
+Core reading the tree-sitter grammar for meaning. A Rust consumer that links Core, today the language server, parses
+and walks `.actions` only through Core's API; it does not depend on `tree-sitter-actions`, so the grammar's node names
+are Core's concern alone and the Structurizr arrow runs from the LSP to Core, not to the parser. An editor plugin is
+different: it installs the parser beside itself, may run without the CLI, and must not raise an error when the CLI is
+missing, so it may use the grammar directly, for highlighting and for its own queries. Those queries belong with the
+grammar (`tree-sitter-actions/queries/actions/`), not in the plugin. This is open, not decided: `clearhead read
+--query` embeds its own tree-sitter queries, and whether it retires in favour of `clearhead query` was not addressed.
+Builds on [Decision 63](#decision-63-the-structurizr-model-is-part-of-how-we-work).
+
+**Trade-off:** Core must expose what the LSP now walks the tree for (the node at the cursor, buffer parsing), and how
+much of `providers.rs` (548 lines) moves is not measured. A grammar change still ripples to editor plugins that
+query it directly.
+
+---
+
 ## Decision 66: One C4 Chain; a Container Is What Exists Separately
 
 Decided by Darrion on 2026-11-29 (assistant discussions/c4-in-nvim.md), after seven views, three of them of one

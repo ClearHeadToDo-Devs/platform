@@ -132,10 +132,9 @@ workspace "ClearHead Platform" "Structural architecture and dependency awareness
         lspProtocol -> coreActions "Diffs and formats with"
         lspProtocol -> coreReference "Resolves definitions with"
         lspProtocol -> lspFs "Loads the workspace and stamps sidecars with"
-        lspProviders -> coreActions "Parses and lints with"
+        lspProviders -> coreActions "Parses buffers, reads the tree, and lints with"
         lspProviders -> coreWorkspace "Checks workspace rules with"
         lspProviders -> lspFs "Finds the workspace with"
-        lspProviders -> tsActions "Parses unsaved buffers with"
         lspFs -> workspaceFiles "Reads; writes sidecars"
         lspFs -> coreWorkspace "Assembles the model with"
 
