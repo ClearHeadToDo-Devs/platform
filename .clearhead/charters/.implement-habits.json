@@ -116,6 +116,13 @@
         "text": "Draft passes the Core gate in UTC, Los Angeles and Tokyo. Stamps inline or named trees with stable UUIDs, rewrites internal waits, rejects E002/E009 and unwritten IDs, and leaves an existing tree intact. Native lineage uses native_occurrence, not legacy Plan fields. Workspace catch-up and persistence are not wired yet."
       }
     ],
+    "01a2111f-fdb3-7daf-bce4-c27585430e4c": [
+      {
+        "at": "2026-11-29T04:15:14Z",
+        "by": "agent:claude",
+        "text": "habit-escape-writer-check RESULT: it holds, with two fixes beyond TEXT escaping. Core commit 9d4c699 (local; push blocked, see below) adds escape_writer tests in habit_calendar_serialization.rs. A test-local pass over parser::Calendar::from(typed) escapes TEXT values (\\ , ; newline) and writes: every value reparses to itself (comma/semicolon, C:\\next\\node, newline, literal backslash-n, trailing backslash, a 300-char folded line with non-ASCII) in DESCRIPTION and X-NOTE; VALARM, VTIMEZONE and STANDARD gain no DTSTAMP or UID (DTSTAMP stays 2, UID 2); both EXDATE lines, X-PEER;X-SOURCE and the RECURRENCE-ID override keep their meaning (full decoded tree compared with the source); writing twice, and write-read-write, give identical bytes. TEXT decision: the parser's own rule (determin_value_type): a parseable VALUE= wins (URL;VALUE=TEXT is escaped, LOCATION;VALUE=URI is left verbatim), else the name decides (lowercase names untyped; X- is TEXT; ValueType::by_name is crate-private so Core copies a 20-name TEXT list from icalendar 0.17.13, a pin-drift risk). BROKE, and fixed in the test: the parser strips a parameter's DQUOTEs on read and its writer does not restore them, so ATTENDEE;CN=\"Ann: B;C\" was written bare and reparsed as CN=Ann with a changed value; Core must quote parameter values containing : ; , (RFC 5545 3.2). NOT preserved: property order inside a component (the typed model sorts them); meaning is kept. Estimate for the production function: about 60-70 lines (escape_text 12, is_text with the name list 20, quote_parameter 8, the two walkers 15, write 6), measured from the test's candidate, not a guess at production. Core gate: all steps pass except pre-existing snapshots_from_examples (with_short_uuid: alias None vs Some(first)), failing without my change because specifications cbed0c0 (#-prefixed UUID references, intent 01a224e4) is ahead of Core; the pre-push hook runs the gate, so 9d4c699 is committed but unpushed. Not mine to accept that snapshot or bypass the hook."
+      }
+    ],
     "01a2236d-113c-7102-9544-4fdffa92dff8": [
       {
         "at": "2026-11-28T19:17:45Z",
