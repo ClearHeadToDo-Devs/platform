@@ -580,6 +580,11 @@
         "at": "2026-11-29T10:47:46Z",
         "by": "agent:claude",
         "text": "Duplicate drafts: branch c4-one-structure (d9b1fc6, 10:42) was committed minutes before the steward wake; the steward drafted the same work as c4-one-structure-steward (c14af2f). Both export cleanly; steward's passes the c4.nvim smoke test (38 elements, 6 views), has all 20 source links resolving at origin/main, unmodelled clean, Decision 66. Darrion: pick one to review; the other is deleted. Not landed."
+      },
+      {
+        "at": "2026-11-29T10:49:07Z",
+        "by": "agent:claude",
+        "text": "NEEDS DECISION: two complete drafts exist (branches c4-one-structure-steward, c4-one-structure); both pass the done criteria. Choice and comparison in docs/c4-drafts-hold.md. Tag moved +orchestrator to +human: Decision 63 needs Darrion's review before landing, and a third worker run would only add a draft."
       }
     ]
   }
