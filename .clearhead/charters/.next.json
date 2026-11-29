@@ -573,6 +573,11 @@
         "at": "2026-11-29T05:08:18Z",
         "by": "agent:claude",
         "text": "Grammar released 2026-11-29: tree-sitter-actions v0.14.0 tagged and pushed (3873c04); crates.io publish waits on Darrion's environment approval (=approve-tsa-0-14). Core step filed as =core-uuid-ref-resolver in clearhead-core, not started: it needs 0.14.0 on crates.io. Measured with a local patch: the only red test is snapshots_from_examples with_short_uuid (stale snapshot, fixture now uses #). Core 9d4c699 stays unpushed until that step lands, since the pre-push gate is red."
+      },
+      {
+        "at": "2026-11-29T23:15:04Z",
+        "by": "agent:claude",
+        "text": "Darrion, 2026-11-29: fine as configured. Charter frontmatter parent: accepts the parent's full bare UUID (charters.md:23) as well as the quoted # form (reference_syntax.md:28); everywhere else a bare reference is an alias. The W018 migration need not rewrite bare UUIDs in parent:."
       }
     ],
     "01a226e3-fdf9-7001-be03-87e4a3a248cb": [
