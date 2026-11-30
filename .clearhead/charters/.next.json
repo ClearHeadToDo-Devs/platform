@@ -605,6 +605,13 @@
         "by": "agent:claude",
         "text": "ANSWER (Darrion, 2026-11-29 22:39Z): yes, release it. Done by the facilitator: specifications v0.10.0 (0427c7c, tag pushed); Core d289566 declares v0.10.0 and .sandbox/setup clones the declared release into /srv/cache and sets CLEARHEAD_SPEC_DIR. Against v0.10.0 only the with_short_uuid snapshot fails, the resolver's job. curr3 stopped; relaunched as curr4."
       }
+    ],
+    "01a2299b-8d37-7c61-9c6f-0c0de396e802": [
+      {
+        "at": "2026-11-30T00:50:27Z",
+        "by": "agent:claude",
+        "text": "Darrion, 2026-11-30 (picker), confirming the 2026-11-29 23:15 answer: fine as configured. (b): charter frontmatter parent: accepts the parent's full bare UUID (charters.md:23) or the quoted '#uuid' form (reference_syntax.md:28); everywhere else a bare reference is an alias. No migration: W018 does not rewrite bare UUIDs in parent:. Facilitator resumes curr4 with a push-back."
+      }
     ]
   }
 }
