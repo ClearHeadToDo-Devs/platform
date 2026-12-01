@@ -136,6 +136,13 @@
         "by": "agent:claude",
         "text": "Already fixed by Core f95d1c1 (run 20261128-064912/7): apply_sidecars compares each fact before marking dirty; covered by a_same_frame_block_pull_does_not_rewrite_unchanged_sidecar_facts. Checked by the facilitator 2026-11-28."
       }
+    ],
+    "01a22fe0-0dd6-7a73-8e2d-afcdc2f976fb": [
+      {
+        "at": "2026-12-01T04:33:53Z",
+        "by": "agent:claude",
+        "text": "Facilitator, 04:33Z, second workspace: after the duplicate appeared, sync/plans.json had dropped the original Action's entry, and moving the event's DTSTART in the .ics (20270105T090000Z to 20270106T100000Z, no DTEND) made sync report 'pull calendar -> action unscheduled' and strip the original Action's date instead of moving it. So a calendar edit can lose a real date, not only add a copy."
+      }
     ]
   }
 }
