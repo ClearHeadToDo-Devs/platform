@@ -142,6 +142,11 @@
         "at": "2026-12-01T04:33:53Z",
         "by": "agent:claude",
         "text": "Facilitator, 04:33Z, second workspace: after the duplicate appeared, sync/plans.json had dropped the original Action's entry, and moving the event's DTSTART in the .ics (20270105T090000Z to 20270106T100000Z, no DTEND) made sync report 'pull calendar -> action unscheduled' and strip the original Action's date instead of moving it. So a calendar edit can lose a real date, not only add a copy."
+      },
+      {
+        "at": "2026-12-02T03:13:07Z",
+        "by": "agent:claude",
+        "text": "2026-12-02, facilitator: raised to p1 for the ClearHead steward. Darrion named Radicale sync on tiny-server the big thing next to Jellyfin, and this bug is now the one ClearHead-side blocker: Darrion's real workspace (desktop, backup-admin ~/.local/share/clearhead) has scheduled one-offs, and each would be doubled. The Plan-to-Habit rename no longer holds the timer: vdirsyncer refuses to sync an emptied storage (StorageEmpty, needs --force-delete), so a moved plans vdir fails loudly. A fix needs a release, then the personal-os pin (packages/clearhead/release.json) moves."
       }
     ]
   }
