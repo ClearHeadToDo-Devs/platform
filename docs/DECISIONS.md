@@ -12,6 +12,21 @@ This document records decisions that bind more than one repository: the specific
 
 ---
 
+## Decision 68: Calendar Sync Is Tested End to End Here, Through a Real CalDAV Server
+
+Decided by Darrion on 2026-12-02 (assistant discussions/calendar-e2e.md). The end-to-end scenarios for calendar
+sync, Decision 64's mirror run through vdirsyncer and a real Radicale, live in this repository, together with the
+guidance for setting that chain up yourself. They test ClearHead's behaviour, so they fail where it gets fixed.
+personal-os runs the same scenarios against its services image as a short deployment check.
+
+**Consequence:** one setup guide, not two; it grows from the clearhead-cli cookbook
+(`docs/cookbook/radicale-vdirsyncer.md`). Sandbox workers can run the scenarios only once the sandbox carries
+Radicale and vdirsyncer.
+
+**Trade-off:** these tests need two outside programs, Radicale and vdirsyncer, that the Core gate does not.
+
+---
+
 ## Decision 67: A Consumer That Links Core Reads `.actions` Only Through Core
 
 Decided by Darrion on 2026-11-29 (assistant discussions/parser-boundary.md), after the C4 drafts showed code outside

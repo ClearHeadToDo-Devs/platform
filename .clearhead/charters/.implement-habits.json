@@ -148,6 +148,13 @@
         "by": "agent:claude",
         "text": "2026-12-02, facilitator: raised to p1 for the ClearHead steward. Darrion named Radicale sync on tiny-server the big thing next to Jellyfin, and this bug is now the one ClearHead-side blocker: Darrion's real workspace (desktop, backup-admin ~/.local/share/clearhead) has scheduled one-offs, and each would be doubled. The Plan-to-Habit rename no longer holds the timer: vdirsyncer refuses to sync an emptied storage (StorageEmpty, needs --force-delete), so a moved plans vdir fails loudly. A fix needs a release, then the personal-os pin (packages/clearhead/release.json) moves."
       }
+    ],
+    "01a2357e-863d-7141-a47c-f9ace3dcab21": [
+      {
+        "at": "2026-12-02T07:15:57Z",
+        "by": "agent:claude",
+        "text": "Darrion, 2026-12-02: scenarios and setup guidance in platform (Decision 68); personal-os runs them as a deployment check."
+      }
     ]
   }
 }
