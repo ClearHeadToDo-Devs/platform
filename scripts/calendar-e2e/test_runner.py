@@ -81,6 +81,26 @@ class RunnerTests(unittest.TestCase):
                 scenario.edit_event.assert_called_once_with(**edit)
                 self.assertEqual(scenario.sync.call_count, 3)
 
+    def test_schedule_failures_report_actual_values_without_accepting_floating_start(self):
+        floating_move = "2037-01-06T11:00/2037-01-06T12:00:00Z"
+        for check, actual, alias in (
+            (runner.caldav_move_lands_on_action, floating_move, "=caldav-move-zone"),
+            (runner.caldav_retitle_lands_on_action, runner.MOVED, None),
+            (runner.same_field_conflict_exits_2, runner.BLOCK, None),
+        ):
+            with self.subTest(check=check.__name__):
+                scenario = Mock()
+                scenario.add_action.return_value = "one"
+                scenario.actions.return_value = [{
+                    "id": "one", "name": "Phone title", "scheduledDateTime": actual,
+                }]
+                scenario.cycle.return_value = ("clearhead", result(2))
+                with self.assertRaises(AssertionError) as caught:
+                    check(scenario)
+                self.assertIn(repr(actual), str(caught.exception))
+                if alias:
+                    self.assertIn(alias, str(caught.exception))
+
     def safety_scenario(self, directory):
         scenario = Mock()
         scenario.root = Path(directory)
@@ -137,6 +157,26 @@ class RunnerTests(unittest.TestCase):
                 ]
                 with self.assertRaisesRegex(AssertionError, "schedule"):
                     runner.empty_or_moved_vdir_deletes_nothing(scenario)
+
+    def test_missing_or_changed_schedule_is_fail_with_probe_state_and_action(self):
+        for probe, state in enumerate(("moved", "empty", "direct-empty")):
+            for action in ({"id": "one"}, {"id": "one", "scheduledDateTime": None},
+                           {"id": "one", "scheduledDateTime": runner.MOVED}):
+                with self.subTest(state=state, action=action), \
+                     tempfile.TemporaryDirectory() as directory:
+                    scenario = self.safety_scenario(directory)
+                    scenario.actions.side_effect = [scenario.actions.return_value] * probe + [[action]]
+                    with self.assertRaises(AssertionError) as caught:
+                        runner.empty_or_moved_vdir_deletes_nothing(scenario)
+                    message = str(caught.exception)
+                    self.assertIn(state + " vdir", message)
+                    self.assertIn("=empty-vdir-unschedules", message)
+                    self.assertIn(repr(action), message)
+                    code, output = self.run_status(caught.exception)
+                    self.assertEqual(code, 1)
+                    self.assertIn("FAIL: habit_check", output)
+                    self.assertNotIn("ERROR:", output)
+                    self.assertNotIn("XFAIL:", output)
 
     def run_status(self, exception=None, *, default_artifacts=False):
         def check(_):

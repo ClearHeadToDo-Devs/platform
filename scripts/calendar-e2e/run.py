@@ -283,7 +283,9 @@ def caldav_move_lands_on_action(s):
     s.edit_event(start=START + timedelta(days=1, hours=2))
     s.sync()
     action = next(a for a in s.actions() if a["id"] == action_id)
-    require(action["scheduledDateTime"] == MOVED, "CalDAV move did not reach the original Action")
+    require(action["scheduledDateTime"] == MOVED,
+            "=caldav-move-zone: CalDAV move stored the wrong schedule on the original Action; "
+            f"expected scheduledDateTime={MOVED!r}, got {action['scheduledDateTime']!r}")
     require(action["name"] == "One-off rehearsal", "CalDAV move changed the Action title")
     s.sync()
     require(next(a for a in s.actions() if a["id"] == action_id) == action,
@@ -296,7 +298,9 @@ def caldav_retitle_lands_on_action(s):
     s.edit_event(title="Phone title")
     s.sync()
     action = next(a for a in s.actions() if a["id"] == action_id)
-    require(action["scheduledDateTime"] == BLOCK, "CalDAV retitle changed the Action schedule")
+    require(action["scheduledDateTime"] == BLOCK,
+            "CalDAV retitle changed the Action schedule; "
+            f"expected scheduledDateTime={BLOCK!r}, got {action['scheduledDateTime']!r}")
     # Core reconcile.rs:2894 currently pins VEVENT title imports as NoOp.
     require(action["name"] == "Phone title",
             "Decision 64: CalDAV retitle did not reach the original Action")
@@ -340,7 +344,9 @@ def same_field_conflict_exits_2(s):
     require((step, result.returncode) == ("clearhead", 2),
             f"same-field conflict must stop at clearhead with exit 2, got {step}/{result.returncode}")
     action = next(a for a in s.actions() if a["id"] == action_id)
-    require(action["scheduledDateTime"] == local_block, "conflict overwrote the local value")
+    require(action["scheduledDateTime"] == local_block,
+            "conflict overwrote the local value; "
+            f"expected scheduledDateTime={local_block!r}, got {action['scheduledDateTime']!r}")
     # No server-unchanged assertion here: cycle stops before the push, so it
     # cannot exercise a remote-write guard. Assert the actual conflict instead.
     result = s.cli("sync", "calendar", "--dry-run", checked=False)
@@ -382,8 +388,10 @@ def empty_or_moved_vdir_deletes_nothing(s):
                 f"{state} vdir changed a server resource (href, ETag or content); "
                 f"{step} exited {result.returncode}; see safety-probes.jsonl")
         actions = s.actions()
-        require(any(a["id"] == action_id and a["scheduledDateTime"] == BLOCK for a in actions),
-                f"{state} vdir lost the original Action schedule")
+        require(any(a["id"] == action_id and a.get("scheduledDateTime") == BLOCK for a in actions),
+                f"=empty-vdir-unschedules: {state} vdir lost the original Action schedule; "
+                f"expected scheduledDateTime={BLOCK!r} for Action {action_id}; "
+                f"Actions now hold {actions!r}")
 
 
 CHECKS = [
