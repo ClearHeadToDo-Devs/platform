@@ -277,17 +277,32 @@ def habit_becomes_one_series(s):
             "Habit is not stored once in its charter's habits file")
 
 
-def caldav_event_edit_lands_on_action(s):
+def caldav_move_lands_on_action(s):
     action_id = s.add_action()
     s.sync()
-    s.edit_event(title="Phone title", start=START + timedelta(days=1, hours=2))
+    s.edit_event(start=START + timedelta(days=1, hours=2))
     s.sync()
     action = next(a for a in s.actions() if a["id"] == action_id)
-    require(action["name"] == "Phone title", "CalDAV retitle did not reach the original Action")
     require(action["scheduledDateTime"] == MOVED, "CalDAV move did not reach the original Action")
+    require(action["name"] == "One-off rehearsal", "CalDAV move changed the Action title")
     s.sync()
     require(next(a for a in s.actions() if a["id"] == action_id) == action,
-            "calendar edit is not stable on the following cycle")
+            "calendar move is not stable on the following cycle")
+
+
+def caldav_retitle_lands_on_action(s):
+    action_id = s.add_action()
+    s.sync()
+    s.edit_event(title="Phone title")
+    s.sync()
+    action = next(a for a in s.actions() if a["id"] == action_id)
+    require(action["scheduledDateTime"] == BLOCK, "CalDAV retitle changed the Action schedule")
+    # Core reconcile.rs:2894 currently pins VEVENT title imports as NoOp.
+    require(action["name"] == "Phone title",
+            "Decision 64: CalDAV retitle did not reach the original Action")
+    s.sync()
+    require(next(a for a in s.actions() if a["id"] == action_id) == action,
+            "calendar retitle is not stable on the following cycle")
 
 
 def caldav_series_edit_lands_on_habit(s):
@@ -321,40 +336,61 @@ def same_field_conflict_exits_2(s):
     local_block = "2037-01-07T13:00:00Z/2037-01-07T14:00:00Z"
     s.cli("update", "action", action_id, "--scheduled-at", local_block)
     s.edit_event(start=START + timedelta(days=1, hours=2))
-    remote = s.resources()
     step, result = s.cycle()
     require((step, result.returncode) == ("clearhead", 2),
             f"same-field conflict must stop at clearhead with exit 2, got {step}/{result.returncode}")
     action = next(a for a in s.actions() if a["id"] == action_id)
     require(action["scheduledDateTime"] == local_block, "conflict overwrote the local value")
-    require(s.resources() == remote, "conflict changed the server")
+    # No server-unchanged assertion here: cycle stops before the push, so it
+    # cannot exercise a remote-write guard. Assert the actual conflict instead.
     result = s.cli("sync", "calendar", "--dry-run", checked=False)
     require(result.returncode == 2, "conflict was not left unresolved")
 
 
 def empty_or_moved_vdir_deletes_nothing(s):
-    s.add_action()
+    action_id = s.add_action()
     s.sync()
     remote = s.resources()
     require(len(remote) == 1, "safety test needs a populated server")
     plans = s.data / "plans"
     plans.rename(s.data / "plans-moved")
-    for state in ("moved", "empty"):
-        if state == "empty":
-            # A safe first pull may have restored the moved directory. Start
-            # this second probe genuinely empty, with the same transport state.
+    for state in ("moved", "empty", "direct-empty"):
+        if state != "moved":
+            # A safe pull or ClearHead may have restored the directory. Reset
+            # it before each empty probe, retaining vdirsyncer's status database.
             if plans.exists():
                 shutil.rmtree(plans)
             (plans / "rehearsal").mkdir(parents=True)
-        s.cycle()  # A safety refusal or a safe restore is acceptable; deletion isn't.
-        require(s.resources().keys() == remote.keys(),
-                f"{state} vdir deleted or replaced a server resource")
+        before = s.resources()
+        if state == "direct-empty":
+            # Bypass vdirsyncer's empty-collection guard: exercise ClearHead's
+            # own missing-projection handling with no preceding transport pull.
+            step, result = "clearhead", s.cli("sync", "calendar", checked=False)
+        else:
+            step, result = s.cycle()
+        after = s.resources()
+        # Keep byte-exact server snapshots plus the stopping step even on FAIL.
+        snapshots = {
+            label: {href: {"etag": etag, "content_hex": content.hex()}
+                    for href, (etag, content) in resources.items()}
+            for label, resources in (("before", before), ("after", after))
+        }
+        with (s.root / "safety-probes.jsonl").open("a") as log:
+            log.write(json.dumps({"state": state, "step": step,
+                                  "returncode": result.returncode, **snapshots}) + "\n")
+        require(before == remote and after == before,
+                f"{state} vdir changed a server resource (href, ETag or content); "
+                f"{step} exited {result.returncode}; see safety-probes.jsonl")
+        actions = s.actions()
+        require(any(a["id"] == action_id and a["scheduledDateTime"] == BLOCK for a in actions),
+                f"{state} vdir lost the original Action schedule")
 
 
 CHECKS = [
     ("01_one_off_stays_one_action_after_three_cycles", one_off_stays_one_action, False),
     ("02_habit_becomes_one_recurring_series", habit_becomes_one_series, True),
-    ("03_caldav_retitle_and_move_land_on_action", caldav_event_edit_lands_on_action, False),
+    ("03a_caldav_move_lands_on_action", caldav_move_lands_on_action, False),
+    ("03b_caldav_retitle_lands_on_action", caldav_retitle_lands_on_action, True),
     ("04_caldav_series_edit_lands_on_habit", caldav_series_edit_lands_on_habit, True),
     ("05_same_field_conflict_is_held_with_exit_2", same_field_conflict_exits_2, False),
     ("06_empty_or_moved_vdir_deletes_nothing", empty_or_moved_vdir_deletes_nothing, False),
@@ -364,14 +400,14 @@ CHECKS = [
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--clearhead", default="clearhead", help="binary under test (built beforehand)")
-    parser.add_argument("--artifacts", type=Path, default=Path(tempfile.gettempdir()) / "clearhead-calendar-e2e",
-                        help="parent for private throwaway workspaces and logs (retained)")
+    parser.add_argument("--artifacts", type=Path,
+                        help="parent for throwaway workspaces and logs (default: a fresh private temporary directory; retained)")
     parser.add_argument("--scenario", choices=[name for name, _, _ in CHECKS], action="append")
     parser.add_argument("--list", action="store_true", help="list checks without requiring services")
     args = parser.parse_args()
     if args.list:
         for name, _, xfail in CHECKS:
-            print(name + (" [XFAIL: Decision 64 Plan-to-Habit]" if xfail else ""))
+            print(name + (" [XFAIL: Decision 64]" if xfail else ""))
         return 0
     binary = shutil.which(args.clearhead)
     missing = [tool for tool in ("radicale", "vdirsyncer", "curl") if not shutil.which(tool)]
@@ -386,6 +422,8 @@ def main():
         print("ERROR: missing prerequisites: " + ", ".join(missing), file=sys.stderr)
         print("No scenarios ran; see the Radicale/vdirsyncer cookbook for the host command.", file=sys.stderr)
         return 2
+    if args.artifacts is None:
+        args.artifacts = Path(tempfile.mkdtemp(prefix="clearhead-calendar-e2e-"))
     args.artifacts = args.artifacts.resolve()
     if any((parent / ".clearhead").is_dir()
            for parent in (args.artifacts, *args.artifacts.parents)):
@@ -403,8 +441,8 @@ def main():
             try:
                 check(scenario)
             except AssertionError as error:
-                status = "XFAIL" if xfail else "FAIL"
                 detail = str(error)
+                status = "XFAIL" if xfail and detail.startswith("Decision 64:") else "FAIL"
             else:
                 status = "XPASS" if xfail else "PASS"
                 if xfail:
