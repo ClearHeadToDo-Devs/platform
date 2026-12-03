@@ -61,7 +61,84 @@ class RunnerTests(unittest.TestCase):
             with self.subTest(url=url), self.assertRaises(runner.InfrastructureError):
                 scenario.curl("GET", url)
 
-    def run_status(self, exception=None):
+    def test_move_and_retitle_are_independent_checks(self):
+        checks = {name: (check, xfail) for name, check, xfail in runner.CHECKS}
+        move, move_xfail = checks["03a_caldav_move_lands_on_action"]
+        retitle, retitle_xfail = checks["03b_caldav_retitle_lands_on_action"]
+        self.assertFalse(move_xfail)
+        self.assertTrue(retitle_xfail)
+        for check, edit, action in (
+            (move, {"start": runner.START + runner.timedelta(days=1, hours=2)},
+             {"id": "one", "name": "One-off rehearsal", "scheduledDateTime": runner.MOVED}),
+            (retitle, {"title": "Phone title"},
+             {"id": "one", "name": "Phone title", "scheduledDateTime": runner.BLOCK}),
+        ):
+            with self.subTest(check=check.__name__):
+                scenario = Mock()
+                scenario.add_action.return_value = "one"
+                scenario.actions.return_value = [action]
+                check(scenario)
+                scenario.edit_event.assert_called_once_with(**edit)
+                self.assertEqual(scenario.sync.call_count, 3)
+
+    def safety_scenario(self, directory):
+        scenario = Mock()
+        scenario.root = Path(directory)
+        scenario.data = Path(directory) / "data"
+        (scenario.data / "plans/rehearsal").mkdir(parents=True)
+        scenario.add_action.return_value = "one"
+        scenario.actions.return_value = [
+            {"id": "one", "scheduledDateTime": runner.BLOCK},
+        ]
+        scenario.resources.return_value = {"/one.ics": ('"etag"', b"calendar")}
+        scenario.cycle.return_value = ("pull", result(1))
+        scenario.cli.return_value = result()
+        return scenario
+
+    def test_empty_vdir_probes_record_stop_and_test_clearhead_directly(self):
+        with tempfile.TemporaryDirectory() as directory:
+            scenario = self.safety_scenario(directory)
+            def direct(*args, **kwargs):
+                self.assertEqual(args, ("sync", "calendar"))
+                self.assertEqual(kwargs, {"checked": False})
+                self.assertFalse(list((scenario.data / "plans").rglob("*.ics")))
+                return result()
+            scenario.cli.side_effect = direct
+            runner.empty_or_moved_vdir_deletes_nothing(scenario)
+            scenario.cli.assert_called_once()
+            self.assertEqual(scenario.cycle.call_count, 2)
+            records = [runner.json.loads(line) for line in
+                       (scenario.root / "safety-probes.jsonl").read_text().splitlines()]
+            self.assertEqual([(r["state"], r["step"], r["returncode"]) for r in records],
+                             [("moved", "pull", 1), ("empty", "pull", 1),
+                              ("direct-empty", "clearhead", 0)])
+            for record in records:
+                self.assertEqual(record["before"], record["after"])
+                self.assertIn("/one.ics", record["before"])
+                self.assertIn("etag", record["before"]["/one.ics"])
+                self.assertIn("content_hex", record["before"]["/one.ics"])
+
+    def test_vdir_safety_detects_href_etag_content_and_schedule_changes(self):
+        for remote in ({"/other.ics": ('"etag"', b"calendar")},
+                       {"/one.ics": ('"changed"', b"calendar")},
+                       {"/one.ics": ('"etag"', b"changed")}):
+            with self.subTest(remote=remote), tempfile.TemporaryDirectory() as directory:
+                scenario = self.safety_scenario(directory)
+                original = scenario.resources.return_value
+                scenario.resources.side_effect = [original, original, remote]
+                with self.assertRaisesRegex(AssertionError, "server resource"):
+                    runner.empty_or_moved_vdir_deletes_nothing(scenario)
+        for probe in (0, 1, 2):
+            with self.subTest(probe=probe), tempfile.TemporaryDirectory() as directory:
+                scenario = self.safety_scenario(directory)
+                scheduled = scenario.actions.return_value
+                scenario.actions.side_effect = [scheduled] * probe + [
+                    [{"id": "one", "scheduledDateTime": None}],
+                ]
+                with self.assertRaisesRegex(AssertionError, "schedule"):
+                    runner.empty_or_moved_vdir_deletes_nothing(scenario)
+
+    def run_status(self, exception=None, *, default_artifacts=False):
         def check(_):
             if exception:
                 raise exception
@@ -69,23 +146,41 @@ class RunnerTests(unittest.TestCase):
             fake = Mock()
             fake.root = Path(directory)
             output = io.StringIO()
-            with patch.object(sys, "argv", ["run.py", "--artifacts", directory]), \
+            argv = ["run.py"] if default_artifacts else ["run.py", "--artifacts", directory]
+            with patch.object(sys, "argv", argv), \
                  patch.object(runner, "CHECKS", [("habit_check", check, True)]), \
                  patch.object(runner, "Scenario", return_value=fake), \
                  patch.object(runner.shutil, "which", return_value=sys.executable), \
                  patch.dict(sys.modules, {"icalendar": SimpleNamespace(Calendar=object)}), \
                  contextlib.redirect_stdout(output):
                 code = runner.main()
+                parent = runner.Scenario.call_args.args[2]
             fake.close.assert_called_once()
+            if default_artifacts:
+                try:
+                    self.assertEqual(parent.stat().st_uid, os.getuid())
+                    self.assertEqual(parent.stat().st_mode & 0o777, 0o700)
+                    self.assertTrue(parent.name.startswith("clearhead-calendar-e2e-"))
+                finally:
+                    parent.rmdir()
             return code, output.getvalue()
 
+    def test_default_artifacts_parent_is_fresh_and_private(self):
+        self.run_status(default_artifacts=True)
+
     def test_expected_failure_executes_and_unexpected_pass_is_red(self):
-        code, output = self.run_status(AssertionError("Habit adoption not landed"))
+        code, output = self.run_status(AssertionError("Decision 64: Habit adoption not landed"))
         self.assertEqual(code, 0)
         self.assertIn("XFAIL: habit_check", output)
         code, output = self.run_status()
         self.assertEqual(code, 1)
         self.assertIn("XPASS: habit_check", output)
+
+    def test_unrelated_assertion_cannot_become_expected_failure(self):
+        code, output = self.run_status(AssertionError("Habit rule changed"))
+        self.assertEqual(code, 1)
+        self.assertIn("FAIL: habit_check", output)
+        self.assertNotIn("XFAIL: habit_check", output)
 
     def test_infrastructure_error_cannot_become_expected_failure(self):
         code, output = self.run_status(runner.InfrastructureError("server failed"))
