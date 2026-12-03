@@ -1,0 +1,425 @@
+#!/usr/bin/env python3
+"""Disposable localhost CalDAV contract tests. Run from the platform checkout.
+
+The adjacent config templates are also the cookbook's executable example.
+No real accounts, calendar endpoints, or existing workspace paths are accepted.
+"""
+
+import argparse
+from datetime import datetime, timedelta, timezone
+import json
+import os
+from pathlib import Path
+import shutil
+import socket
+from string import Template
+import subprocess
+import sys
+import tempfile
+import time
+from urllib.parse import urlsplit
+import xml.etree.ElementTree as ET
+
+HERE = Path(__file__).resolve().parent
+START = datetime(2037, 1, 5, 9, tzinfo=timezone.utc)
+BLOCK = "2037-01-05T09:00:00Z/2037-01-05T10:00:00Z"
+MOVED = "2037-01-06T11:00:00Z/2037-01-06T12:00:00Z"
+SERIES_ID = "01a2359c-0000-7000-8000-000000000004"
+Calendar = None  # Loaded after preflight so missing tools produce one useful error.
+
+
+class InfrastructureError(RuntimeError):
+    pass
+
+
+def require(condition, message):
+    if not condition:
+        raise AssertionError(message)
+
+
+class Scenario:
+    def __init__(self, binary, name, artifacts):
+        self.binary = binary
+        self.root = Path(tempfile.mkdtemp(prefix=f"{name}-", dir=artifacts))
+        # Config's CLEARHEAD_* environment layer outranks --config. Never inherit
+        # a host data_dir/workspace override into a disposable rehearsal.
+        self.env = {key: value for key, value in os.environ.items()
+                    if not key.startswith("CLEARHEAD_")} | {
+            "HOME": str(self.root / "home"),
+            "XDG_CONFIG_HOME": str(self.root / "config"),
+            "XDG_DATA_HOME": str(self.root / "data"),
+            "XDG_CACHE_HOME": str(self.root / "cache"),
+            "XDG_STATE_HOME": str(self.root / "state"),
+            "TZ": "UTC",
+            "NO_PROXY": "127.0.0.1,localhost",
+            "no_proxy": "127.0.0.1,localhost",
+        }
+        Path(self.env["HOME"]).mkdir()
+        self.data = self.root / "data/clearhead"
+        self.config = self.root / "clearhead.json"
+        self.config.write_text(json.dumps({
+            "data_dir": str(self.data), "plan_component": "vevent",
+        }))
+        # Port reservation is released immediately before starting Radicale.
+        # A bind race is a setup ERROR, never a behavioural xfail.
+        with socket.socket() as reservation:
+            reservation.bind(("127.0.0.1", 0))
+            self.port = reservation.getsockname()[1]
+        self.base = f"http://127.0.0.1:{self.port}"
+        self.collection = self.base + "/e2e/rehearsal/"
+        self.server = None
+        self.log = None
+
+    def command(self, args, *, input=None, checked=True):
+        with (self.root / "commands.log").open("a") as log:
+            log.write(f"$ {args!r}\n")
+            try:
+                result = subprocess.run(
+                    args, input=input, capture_output=True, cwd=self.root,
+                    stdin=subprocess.DEVNULL if input is None else None,
+                    env=self.env, timeout=45,
+                )
+            except (OSError, subprocess.TimeoutExpired) as error:
+                raise InfrastructureError(str(error)) from error
+            log.write(result.stdout.decode(errors="replace"))
+            log.write(result.stderr.decode(errors="replace"))
+            log.write(f"\nexit={result.returncode}\n")
+        if checked and result.returncode:
+            raise InfrastructureError(
+                f"{args!r} exited {result.returncode}: "
+                + result.stderr.decode(errors="replace")
+            )
+        return result
+
+    def cli(self, *args, checked=True):
+        # cwd is outside the checkout: a project .clearhead must not shadow --config.
+        return self.command(
+            [self.binary, "--config", str(self.config), *args], checked=checked,
+        )
+
+    def curl(self, method, url, *, body=None, headers=(), statuses=(200, 207)):
+        target = urlsplit(url)
+        if (target.scheme, target.hostname, target.port) != (
+            "http", "127.0.0.1", self.port,
+        ):
+            raise InfrastructureError(f"refusing non-test endpoint: {url}")
+        header_file = self.root / "curl-headers"
+        body_file = self.root / "curl-body"
+        args = [
+            "curl", "--silent", "--show-error", "--noproxy", "*",
+            "--connect-timeout", "2", "--max-time", "10",
+            "--user", "e2e:throwaway-local-only", "--request", method,
+            "--dump-header", str(header_file), "--output", str(body_file),
+            "--write-out", "%{http_code}",
+        ]
+        for header in headers:
+            args += ["--header", header]
+        if body is not None:
+            args += ["--data-binary", "@-"]
+        result = self.command(args + [url], input=body)
+        status = int(result.stdout)
+        if status not in statuses:
+            raise InfrastructureError(
+                f"{method} {url}: HTTP {status}: {body_file.read_text()}"
+            )
+        return status, header_file.read_text(), body_file.read_bytes()
+
+    def setup(self):
+        for name in ("radicale", "vdirsyncer"):
+            template = Template((HERE / f"{name}.conf.in").read_text())
+            (self.root / f"{name}.conf").write_text(template.substitute(
+                ROOT=str(self.root), PORT=str(self.port),
+            ))
+        (self.root / "users").write_text("e2e:throwaway-local-only\n")
+        (self.root / "users").chmod(0o600)
+        self.log = (self.root / "radicale.log").open("wb")
+        self.server = subprocess.Popen(
+            ["radicale", "--config", str(self.root / "radicale.conf")],
+            cwd=self.root, env=self.env, stdout=self.log, stderr=subprocess.STDOUT,
+        )
+        for _ in range(100):
+            if self.server.poll() is not None:
+                raise InfrastructureError("Radicale exited; see radicale.log")
+            try:
+                with socket.create_connection(("127.0.0.1", self.port), timeout=.1):
+                    break
+            except OSError:
+                time.sleep(.05)
+        else:
+            raise InfrastructureError("Radicale did not listen within five seconds")
+        self.curl("MKCOL", self.base + "/e2e/", statuses=(201, 405))
+        self.curl("MKCALENDAR", self.collection, body=b'''<?xml version="1.0"?>
+<C:mkcalendar xmlns:D="DAV:" xmlns:C="urn:ietf:params:xml:ns:caldav">
+<D:set><D:prop><D:displayname>ClearHead E2E</D:displayname>
+<C:supported-calendar-component-set><C:comp name="VEVENT"/>
+</C:supported-calendar-component-set></D:prop></D:set></C:mkcalendar>''',
+                  headers=("Content-Type: application/xml",), statuses=(201,))
+        self.cli("init", "--user", "--name", "calendar-e2e")
+        self.cli("add", "charter", "Rehearsal", "--alias", "rehearsal")
+        (self.data / "plans/rehearsal").mkdir(parents=True, exist_ok=True)
+        self.command(["vdirsyncer", "--config", str(self.root / "vdirsyncer.conf"),
+                      "discover", "clearhead"])
+
+    def close(self):
+        if self.server is not None:
+            if self.server.poll() is None:
+                self.server.terminate()
+                try:
+                    self.server.wait(timeout=5)
+                except subprocess.TimeoutExpired:
+                    self.server.kill()
+                    self.server.wait()
+            if self.log is not None:
+                self.log.close()
+
+    def transport(self):
+        return self.command([
+            "vdirsyncer", "--config", str(self.root / "vdirsyncer.conf"),
+            "sync", "clearhead",
+        ], checked=False)
+
+    def cycle(self):
+        """Exactly the service order, stopping at the first failed step."""
+        result = self.transport()
+        if result.returncode:
+            return "pull", result
+        result = self.cli("sync", "calendar", checked=False)
+        if result.returncode:
+            return "clearhead", result
+        return "push", self.transport()
+
+    def sync(self):
+        step, result = self.cycle()
+        if result.returncode:
+            raise InfrastructureError(f"cycle {step} exited {result.returncode}; see commands.log")
+
+    def actions(self):
+        result = self.cli("read", "actions", "--charter", "rehearsal", "--format", "json")
+        return json.loads(result.stdout)["actions"]
+
+    def add_action(self):
+        self.cli("add", "action", "One-off rehearsal", "--charter", "rehearsal",
+                 "--scheduled-at", BLOCK)
+        return self.actions()[0]["id"]
+
+    def resources(self):
+        _, _, body = self.curl("PROPFIND", self.collection, headers=("Depth: 1",))
+        result = {}
+        for response in ET.fromstring(body).findall("{DAV:}response"):
+            href = response.findtext("{DAV:}href")
+            if not href or not urlsplit(href).path.endswith(".ics"):
+                continue
+            url = href if urlsplit(href).scheme else self.base + href
+            _, headers, content = self.curl("GET", url)
+            etag = next((line.split(":", 1)[1].strip() for line in headers.splitlines()
+                         if line.lower().startswith("etag:")), None)
+            if etag is None:
+                raise InfrastructureError("CalDAV GET has no ETag")
+            result[url] = (etag, content)
+        return result
+
+    def event(self):
+        resources = self.resources()
+        require(len(resources) == 1, f"expected one remote resource, got {len(resources)}")
+        url, (etag, content) = next(iter(resources.items()))
+        calendar = Calendar.from_ical(content)
+        events = calendar.walk("VEVENT")
+        require(len(events) == 1, f"expected one event, got {len(events)}")
+        return url, etag, calendar, events[0]
+
+    def put(self, url, calendar, etag=None):
+        self.curl("PUT", url, body=calendar.to_ical(), headers=(
+            "Content-Type: text/calendar; charset=utf-8",
+            f"If-Match: {etag}" if etag else "If-None-Match: *",
+        ), statuses=(201, 204))
+
+    def edit_event(self, *, title=None, start=None):
+        url, etag, calendar, event = self.event()
+        if title:
+            event["SUMMARY"] = title
+        if start:
+            event["DTSTART"].dt = start
+            if "DTEND" in event:
+                event["DTEND"].dt = start + timedelta(hours=1)
+        self.put(url, calendar, etag)
+
+    def add_habit(self):
+        # Decision 64's rename, not an alias back to the retiring add-plan path.
+        result = self.cli("add", "habit", "Daily rehearsal", "--charter", "rehearsal",
+                          "--scheduled-at", BLOCK, "--rrule", "FREQ=DAILY;COUNT=3",
+                          checked=False)
+        require(result.returncode == 0,
+                "Decision 64: add habit --rrule is not implemented: "
+                + result.stderr.decode(errors="replace"))
+
+
+def one_off_stays_one_action(s):
+    action_id = s.add_action()
+    for _ in range(3):
+        s.sync()
+    _, _, _, event = s.event()
+    require("RRULE" not in event, "one-off became recurring")
+    require(event.decoded("DTSTART") == START, "one-off event has the wrong start")
+    require([a["id"] for a in s.actions()] == [action_id],
+            "=one-off-dup: own calendar resource was realized as another Action")
+
+
+def habit_becomes_one_series(s):
+    s.add_habit()
+    for _ in range(3):
+        s.sync()
+    _, _, _, event = s.event()
+    require(event.decoded("DTSTART") == START, "Habit series has the wrong anchor")
+    require(event["RRULE"].to_ical() == b"FREQ=DAILY;COUNT=3", "Habit rule changed")
+    require(str(event["SUMMARY"]) == "Daily rehearsal", "Habit title changed")
+    habits = s.data / "charters/rehearsal.habits.actions"
+    require(habits.exists() and habits.read_text().count("R:FREQ=DAILY;COUNT=3") == 1,
+            "Habit is not stored once in its charter's habits file")
+
+
+def caldav_event_edit_lands_on_action(s):
+    action_id = s.add_action()
+    s.sync()
+    s.edit_event(title="Phone title", start=START + timedelta(days=1, hours=2))
+    s.sync()
+    action = next(a for a in s.actions() if a["id"] == action_id)
+    require(action["name"] == "Phone title", "CalDAV retitle did not reach the original Action")
+    require(action["scheduledDateTime"] == MOVED, "CalDAV move did not reach the original Action")
+    s.sync()
+    require(next(a for a in s.actions() if a["id"] == action_id) == action,
+            "calendar edit is not stable on the following cycle")
+
+
+def caldav_series_edit_lands_on_habit(s):
+    # Exercise the other Decision 64 direction: a phone-created series is a Habit,
+    # not a legacy Plan or a bag of Actions. No future CLI command gates this test.
+    calendar = Calendar.from_ical((
+        "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//ClearHead//E2E//EN\r\n"
+        "BEGIN:VEVENT\r\nUID:" + SERIES_ID + "\r\nDTSTAMP:20370101T000000Z\r\n"
+        "DTSTART:20370105T090000Z\r\nDTEND:20370105T100000Z\r\n"
+        "SUMMARY:Phone series\r\nRRULE:FREQ=DAILY;COUNT=3\r\n"
+        "END:VEVENT\r\nEND:VCALENDAR\r\n"
+    ).encode())
+    s.put(s.collection + "phone-series.ics", calendar)
+    s.sync()
+    s.edit_event(title="Moved phone series", start=START + timedelta(days=1, hours=2))
+    s.sync()
+    habits = s.data / "charters/rehearsal.habits.actions"
+    require(habits.exists(), "Decision 64: phone series was not adopted as a Habit")
+    text = habits.read_text()
+    require("Moved phone series" in text and "R:FREQ=DAILY;COUNT=3" in text,
+            "CalDAV series retitle/rule did not reach the Habit")
+    require("@" + MOVED in text, "CalDAV series move did not reach the Habit")
+    s.sync()
+    require(habits.read_text() == text, "Habit changed again on the following cycle")
+    s.event()  # Still one remote series, not a second resource.
+
+
+def same_field_conflict_exits_2(s):
+    action_id = s.add_action()
+    s.sync()
+    local_block = "2037-01-07T13:00:00Z/2037-01-07T14:00:00Z"
+    s.cli("update", "action", action_id, "--scheduled-at", local_block)
+    s.edit_event(start=START + timedelta(days=1, hours=2))
+    remote = s.resources()
+    step, result = s.cycle()
+    require((step, result.returncode) == ("clearhead", 2),
+            f"same-field conflict must stop at clearhead with exit 2, got {step}/{result.returncode}")
+    action = next(a for a in s.actions() if a["id"] == action_id)
+    require(action["scheduledDateTime"] == local_block, "conflict overwrote the local value")
+    require(s.resources() == remote, "conflict changed the server")
+    result = s.cli("sync", "calendar", "--dry-run", checked=False)
+    require(result.returncode == 2, "conflict was not left unresolved")
+
+
+def empty_or_moved_vdir_deletes_nothing(s):
+    s.add_action()
+    s.sync()
+    remote = s.resources()
+    require(len(remote) == 1, "safety test needs a populated server")
+    plans = s.data / "plans"
+    plans.rename(s.data / "plans-moved")
+    for state in ("moved", "empty"):
+        if state == "empty":
+            # A safe first pull may have restored the moved directory. Start
+            # this second probe genuinely empty, with the same transport state.
+            if plans.exists():
+                shutil.rmtree(plans)
+            (plans / "rehearsal").mkdir(parents=True)
+        s.cycle()  # A safety refusal or a safe restore is acceptable; deletion isn't.
+        require(s.resources().keys() == remote.keys(),
+                f"{state} vdir deleted or replaced a server resource")
+
+
+CHECKS = [
+    ("01_one_off_stays_one_action_after_three_cycles", one_off_stays_one_action, False),
+    ("02_habit_becomes_one_recurring_series", habit_becomes_one_series, True),
+    ("03_caldav_retitle_and_move_land_on_action", caldav_event_edit_lands_on_action, False),
+    ("04_caldav_series_edit_lands_on_habit", caldav_series_edit_lands_on_habit, True),
+    ("05_same_field_conflict_is_held_with_exit_2", same_field_conflict_exits_2, False),
+    ("06_empty_or_moved_vdir_deletes_nothing", empty_or_moved_vdir_deletes_nothing, False),
+]
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--clearhead", default="clearhead", help="binary under test (built beforehand)")
+    parser.add_argument("--artifacts", type=Path, default=Path(tempfile.gettempdir()) / "clearhead-calendar-e2e",
+                        help="parent for private throwaway workspaces and logs (retained)")
+    parser.add_argument("--scenario", choices=[name for name, _, _ in CHECKS], action="append")
+    parser.add_argument("--list", action="store_true", help="list checks without requiring services")
+    args = parser.parse_args()
+    if args.list:
+        for name, _, xfail in CHECKS:
+            print(name + (" [XFAIL: Decision 64 Plan-to-Habit]" if xfail else ""))
+        return 0
+    binary = shutil.which(args.clearhead)
+    missing = [tool for tool in ("radicale", "vdirsyncer", "curl") if not shutil.which(tool)]
+    if not binary:
+        missing.append(args.clearhead)
+    global Calendar
+    try:
+        from icalendar import Calendar
+    except ImportError:
+        missing.append("Python icalendar (install requirements.txt)")
+    if missing:
+        print("ERROR: missing prerequisites: " + ", ".join(missing), file=sys.stderr)
+        print("No scenarios ran; see the Radicale/vdirsyncer cookbook for the host command.", file=sys.stderr)
+        return 2
+    args.artifacts = args.artifacts.resolve()
+    if any((parent / ".clearhead").is_dir()
+           for parent in (args.artifacts, *args.artifacts.parents)):
+        parser.error("--artifacts must be outside any project .clearhead workspace")
+    args.artifacts.mkdir(parents=True, exist_ok=True, mode=0o700)
+    failures = 0
+    counts = dict(PASS=0, FAIL=0, XFAIL=0, XPASS=0, ERROR=0)
+    for name, check, xfail in CHECKS:
+        if args.scenario and name not in args.scenario:
+            continue
+        scenario = Scenario(str(Path(binary).resolve()), name, args.artifacts)
+        detail = ""
+        try:
+            scenario.setup()  # Infrastructure errors never count as expected failures.
+            try:
+                check(scenario)
+            except AssertionError as error:
+                status = "XFAIL" if xfail else "FAIL"
+                detail = str(error)
+            else:
+                status = "XPASS" if xfail else "PASS"
+                if xfail:
+                    detail = "Decision 64 now passes: remove the expected-failure marker in a test commit"
+        except Exception as error:
+            status, detail = "ERROR", str(error)
+        finally:
+            scenario.close()
+        counts[status] += 1
+        failures += status in ("FAIL", "XPASS", "ERROR")
+        print(f"{status}: {name}" + (f": {detail}" if detail else ""), flush=True)
+        print(f"  artifacts: {scenario.root}", flush=True)
+    print(" ".join(f"{status}={count}" for status, count in counts.items()))
+    return int(bool(failures))
+
+
+if __name__ == "__main__":
+    sys.exit(main())

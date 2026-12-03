@@ -1,0 +1,16 @@
+[server]
+hosts = 127.0.0.1:$PORT
+
+[auth]
+type = htpasswd
+htpasswd_filename = $ROOT/users
+htpasswd_encryption = plain
+
+[rights]
+type = owner_only
+
+[storage]
+filesystem_folder = $ROOT/radicale-storage
+
+[logging]
+level = warning

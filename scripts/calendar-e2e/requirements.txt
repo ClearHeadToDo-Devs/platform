@@ -1,0 +1,5 @@
+# Host rehearsal only; ClearHead gains no runtime dependency.
+Radicale>=3.3,<4
+vdirsyncer>=0.19,<0.20
+# Use an RFC 5545 parser/writer for phone edits, not a custom text patcher.
+icalendar>=6,<7
