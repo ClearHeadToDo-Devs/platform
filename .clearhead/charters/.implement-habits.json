@@ -161,6 +161,11 @@
         "at": "2026-12-03T07:18:31Z",
         "by": "agent:claude",
         "text": "2026-12-03 07:18Z: dispatched by the facilitator (pi gpt-6.1-sol, label calendar-e2e); Claude review next. Predicted as calendar-e2e/*."
+      },
+      {
+        "at": "2026-12-03T07:37:10Z",
+        "by": "agent:claude",
+        "text": "2026-12-03 07:36Z host run by the facilitator on the desktop (Radicale 3.9.2, vdirsyncer 0.19 via uv, core 82c87ee+2fe87c7): PASS 05 conflict exit 2, 06 empty vdir deletes nothing; FAIL 01 =one-off-dup (expected red), FAIL 03 CalDAV retitle did not reach the original Action (new finding; v0.6.0 notes said dates reconcile, not titles); XFAIL 02, 04 (Decision 64). Claude review running. The worker's [x] waits on review and landing."
       }
     ]
   }
