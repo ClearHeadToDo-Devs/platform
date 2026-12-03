@@ -176,6 +176,11 @@
         "at": "2026-12-03T08:01:45Z",
         "by": "agent:claude",
         "text": "2026-12-03 08:01Z correction to the 07:44Z note: 03a and 06 are product bugs, not harness defects. Reproduced on devbox (venv Radicale 3.9.2 + vdirsyncer 0.19.3, /var/tmp/cal-e2e-venv; artifacts /var/tmp/cal-e2e-artifacts-devbox). 06: a direct clearhead sync calendar on an empty plans vdir exits 0 and strips the Action's schedule (=empty-vdir-unschedules, p1). 03a: the move lands but the start loses its Z (=caldav-move-zone). Second fix round (pi, review file from the host run) only makes 06 FAIL instead of ERROR and prints the actual values. Next: devbox rerun, agent-land, push, complete. Devbox can now run the scenarios, so the desktop isn't needed."
+      },
+      {
+        "at": "2026-12-03T08:06:45Z",
+        "by": "agent:claude",
+        "text": "2026-12-03 08:07Z: fix round 5 (6881c2a) done; devbox rerun: PASS 05; FAIL 01 =one-off-dup, 03a =caldav-move-zone, 06 =empty-vdir-unschedules (each names its bug, no ERROR); XFAIL 02 03b 04. Harvested. Landing held: Core main carries four commits deliberately unpushed while Core's gate is red (d289566 9d4daa0 0ed366b 9d4c699; =curr4-test-lock), so platform can't pin a pushed Core merge yet; also agent-land would merge into the Core checkout's branch chore/retire-read-query. Both merges are clean (git merge-tree). When Core main is pushable: merge agent/20261203-071821 into Core main from platform/.worktrees/clearhead-core, then platform, push both, complete. Nit accepted: 03a/03b/05 messages index scheduledDateTime directly."
       }
     ]
   }
