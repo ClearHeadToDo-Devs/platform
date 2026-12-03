@@ -166,6 +166,11 @@
         "at": "2026-12-03T07:37:10Z",
         "by": "agent:claude",
         "text": "2026-12-03 07:36Z host run by the facilitator on the desktop (Radicale 3.9.2, vdirsyncer 0.19 via uv, core 82c87ee+2fe87c7): PASS 05 conflict exit 2, 06 empty vdir deletes nothing; FAIL 01 =one-off-dup (expected red), FAIL 03 CalDAV retitle did not reach the original Action (new finding; v0.6.0 notes said dates reconcile, not titles); XFAIL 02, 04 (Decision 64). Claude review running. The worker's [x] waits on review and landing."
+      },
+      {
+        "at": "2026-12-03T07:44:53Z",
+        "by": "agent:claude",
+        "text": "2026-12-03 07:44Z host rerun after fix round (platform 22a9b0a b690696 96dbcb5, core 5f92da0, unlanded in run 20261203-071821): PASS 05; FAIL 01 (=one-off-dup, expected); XFAIL 02, 03b, 04; FAIL 03a and ERROR 06 look like harness defects from the fix round: 03a's artifacts show the CalDAV move DID land on the original Action (@2037-01-06T11:00/12:00Z) beside the one-off-dup copy, and 06 raises KeyError 'scheduledDateTime' (likely the same JSON field read). Next: second fix round for 03a/06 (read the field clearhead actually emits), host rerun, agent-land, push, complete. Artifacts on the desktop: /var/tmp/cal-e2e-artifacts. Runner on the desktop: /var/tmp/cal-e2e, script e2e-run.sh in the facilitator scratchpad."
       }
     ]
   }
