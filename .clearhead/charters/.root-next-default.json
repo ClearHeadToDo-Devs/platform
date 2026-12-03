@@ -9,6 +9,13 @@
         "at": "2026-10-16T00:43:00Z",
         "text": "2026-10-16, Darrion: the homelab CalDAV server no longer runs; Radicale's real home is the personal-os services box (mini-server services profile), so sync resumes there, not on the NUC. A throwaway devbox Radicale may serve client-behavior tests such as =x-prop-survival"
       }
+    ],
+    "01a23ad5-f7ba-7690-8f1a-9337e276517f": [
+      {
+        "at": "2026-12-03T08:07:03Z",
+        "by": "agent:claude",
+        "text": "2026-12-03 facilitator: devbox runs the scenarios from a plain venv (python3 -m venv; pip install -r scripts/calendar-e2e/requirements.txt gets Radicale 3.9.2, vdirsyncer 0.19.3, icalendar 6), so the pins work wherever PyPI is reachable; the sandbox still needs Arch packages because it has no network."
+      }
     ]
   }
 }
