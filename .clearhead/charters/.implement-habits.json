@@ -171,6 +171,11 @@
         "at": "2026-12-03T07:44:53Z",
         "by": "agent:claude",
         "text": "2026-12-03 07:44Z host rerun after fix round (platform 22a9b0a b690696 96dbcb5, core 5f92da0, unlanded in run 20261203-071821): PASS 05; FAIL 01 (=one-off-dup, expected); XFAIL 02, 03b, 04; FAIL 03a and ERROR 06 look like harness defects from the fix round: 03a's artifacts show the CalDAV move DID land on the original Action (@2037-01-06T11:00/12:00Z) beside the one-off-dup copy, and 06 raises KeyError 'scheduledDateTime' (likely the same JSON field read). Next: second fix round for 03a/06 (read the field clearhead actually emits), host rerun, agent-land, push, complete. Artifacts on the desktop: /var/tmp/cal-e2e-artifacts. Runner on the desktop: /var/tmp/cal-e2e, script e2e-run.sh in the facilitator scratchpad."
+      },
+      {
+        "at": "2026-12-03T08:01:45Z",
+        "by": "agent:claude",
+        "text": "2026-12-03 08:01Z correction to the 07:44Z note: 03a and 06 are product bugs, not harness defects. Reproduced on devbox (venv Radicale 3.9.2 + vdirsyncer 0.19.3, /var/tmp/cal-e2e-venv; artifacts /var/tmp/cal-e2e-artifacts-devbox). 06: a direct clearhead sync calendar on an empty plans vdir exits 0 and strips the Action's schedule (=empty-vdir-unschedules, p1). 03a: the move lands but the start loses its Z (=caldav-move-zone). Second fix round (pi, review file from the host run) only makes 06 FAIL instead of ERROR and prints the actual values. Next: devbox rerun, agent-land, push, complete. Devbox can now run the scenarios, so the desktop isn't needed."
       }
     ]
   }
