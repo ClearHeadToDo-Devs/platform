@@ -1,0 +1,2 @@
+# verdict: facilitator agrees with the review (2026-12-05T08:36:57+00:00)
+note: Read the crux myself: per-invocation --config env.TZ.force=false keeps the Pacific pin elsewhere; reviewer reproduced red before and green after in all three zones; land gate ran UTC, Los Angeles and Tokyo. Nit 1 fixed in 1ee25d9; nit 2 accepted.
