@@ -12,6 +12,28 @@ This document records decisions that bind more than one repository: the specific
 
 ---
 
+## Decision 69: An Emptied Calendar Is Refused, Not Synced, Unless Forced
+
+Decided by Darrion on 2026-12-05 (assistant discussions/empty-collection.md): "a good conservative default with
+the option to override". A deletion in one charter's calendar collection is a deletion: the Action is unscheduled,
+as specifications process.md (Plans) says, even when it was the collection's last event. But when the whole plans
+vdir is missing, or every collection with sync history is empty, `clearhead sync calendar` changes nothing and
+exits nonzero, because that is what an unmounted drive or a failed pull looks like. `--force-delete` confirms a
+deliberate wipe. This follows vdirsyncer (a completely emptied storage needs `--force-delete`), Unison
+(`confirmbigdel`) and Syncthing (a folder without its marker is stopped).
+
+**Consequence:** in the normal cycle vdirsyncer guards each collection on the server side and ClearHead guards the
+whole vdir on the local side. calendar-e2e scenario 06 expects the refusal.
+
+**Alternatives rejected:** deferring any emptied collection that has history (run 20261205-044224: it deferred a
+charter an Action was moved into, duplicated that Action, and left charters stuck with no way out); treating a
+missing directory as absent but an empty one as deletion (relies on failures removing directories, unverified).
+
+**Trade-off:** a single charter's collection emptied by accident, then synced by hand, loses its Actions' `@`
+times. The Actions stay.
+
+---
+
 ## Decision 68: Calendar Sync Is Tested End to End Here, Through a Real CalDAV Server
 
 Decided by Darrion on 2026-12-02 (assistant discussions/calendar-e2e.md). The end-to-end scenarios for calendar

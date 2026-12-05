@@ -198,6 +198,18 @@
         "at": "2026-12-05T04:58:42Z",
         "by": "agent:claude",
         "text": "2026-12-05: run 20261205-044224 (pi) passes scenario 06 on devbox, but the Claude review says do not land: moving a synced Action into a new charter defers that charter and duplicates the Action, and a deferred charter is stuck with no exit. Also, the rule I cited when filing (Decision 64: an empty projection deletes nothing) is not in Decision 64 or the spec; it was mine. Blocked on =empty-collection-rule."
+      },
+      {
+        "at": "2026-12-05T05:11:48Z",
+        "by": "agent:claude",
+        "text": "Rebrief per Decision 69 (2026-12-05): drop the per-charter deferral. Guard the whole plans vdir only: if it is missing, or every collection with sync history is empty, sync calendar changes nothing and exits nonzero with a clear message; --force-delete proceeds. One emptied collection among others is ordinary deletion (spec process.md Plans), so the three tests rewritten in 5830415 go back to expecting unschedule. Scenario 06 should expect the refusal."
+      }
+    ],
+    "01a24491-74cd-7c10-bc94-7bda9d6d1ddf": [
+      {
+        "at": "2026-12-05T05:11:48Z",
+        "by": "agent:claude",
+        "text": "Darrion, 2026-12-05: A plus a whole-root guard with --force-delete (Decision 69)."
       }
     ]
   }
