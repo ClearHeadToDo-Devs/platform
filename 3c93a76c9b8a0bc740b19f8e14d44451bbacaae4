@@ -1,0 +1,2 @@
+# verdict: facilitator agrees with the review (2026-12-05T06:44:42+00:00)
+note: Findings 1 and 3 fixed in round 3 (56fe566, 8547658); finding 2 (migrating existing v5 copies) declined as how: no live sync timer, and the new guard makes completing a stale copy harmless.
