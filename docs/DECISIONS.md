@@ -107,6 +107,9 @@ fixed length guarantees uniqueness: UUIDv7 ids share a timestamp prefix, and 59%
 **Alternatives:** patching the grammar to read a hex head before `/` as a path, or forbidding all-hex aliases; both
 keep the precedence rule, under which references drift as ids are added.
 
+**Amended 2026-12-05 (Darrion):** a `urn:uuid:` IRI with a full UUID is also a UUID reference, the form for tools and
+scripts (no shell quoting; the RDF publication's IRI); it takes no prefixes. `#` stays the form for people.
+
 ---
 
 ## Decision 64: Habits and Actions Mirror Calendar Events; "Plan" Goes
