@@ -1,0 +1,2 @@
+# verdict: facilitator agrees with the review (2026-12-05T07:13:00+00:00)
+note: Finding 1 fixed in session 5 (ed97634, 579753a) after sessions 3 and 4 stopped on conflicting commit rules (agent-sandbox =tests-lock-by-session); nit 2 filed as Core =day-end-shift, the forced-TZ gate question as Core =gate-tz-matrix.
