@@ -240,6 +240,20 @@ class RunnerTests(unittest.TestCase):
                     parent.rmdir()
             return code, output.getvalue()
 
+    def test_conflict_scenario_names_the_action_by_urn_reference(self):
+        # A bare UUID is an alias to the CLI (Decision 65); `read actions`
+        # gives one, so the scenario must address it as urn:uuid:<id>.
+        action_id = "01951111-0000-7000-8000-000000000071"
+        local_block = "2037-01-07T13:00:00Z/2037-01-07T14:00:00Z"
+        s = Mock()
+        s.add_action.return_value = action_id
+        s.cycle.return_value = ("clearhead", result(2))
+        s.actions.return_value = [{"id": action_id, "scheduledDateTime": local_block}]
+        s.cli.return_value = result(2)  # the dry-run sync still reports the conflict
+        runner.same_field_conflict_exits_2(s)
+        s.cli.assert_any_call("update", "action", "urn:uuid:" + action_id,
+                              "--scheduled-at", local_block)
+
     def test_default_artifacts_parent_is_fresh_and_private(self):
         self.run_status(default_artifacts=True)
 

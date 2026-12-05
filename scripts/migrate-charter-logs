@@ -4,10 +4,10 @@
 Usage: migrate-charter-logs [--apply] [--bin CLEARHEAD] CHARTER.md...
 
 Dry run by default: prints each note it would write. --apply writes each one
-through 'clearhead jot <id> --at <date> --no-by' (charters.md: keep the text
-and the date, omit the unknown author), then removes the ## Log section. A
-note already present (same instant and text) is skipped, so a rerun after a
-failure does not duplicate. Needs a clearhead with jot --at.
+through 'clearhead jot urn:uuid:<id> --at <date> --no-by' (charters.md: keep
+the text and the date, omit the unknown author), then removes the ## Log
+section. A note already present (same instant and text) is skipped, so a rerun
+after a failure does not duplicate. Needs a clearhead with jot --at.
 
 Entries start at a dated top-level bullet ('- 2026-09-17 — text', the date
 optionally bold) or at a '### 2026-09-17' heading; every other line belongs to
@@ -98,11 +98,13 @@ def migrate(path, apply, bin):
             print(f"  {at:25} {first[:90]}{more}")
         return
     cwd = path.parent
-    have = existing(bin, cwd, id)
+    # The frontmatter id is a bare UUID, which the CLI reads as an alias.
+    ref = f"urn:uuid:{id}"
+    have = existing(bin, cwd, ref)
     for at, note in notes:
         if (instant(at), note) in have:
             continue
-        subprocess.run([bin, "jot", "--at", at, "--no-by", id, "--", note], cwd=cwd, check=True, stdout=subprocess.DEVNULL)
+        subprocess.run([bin, "jot", "--at", at, "--no-by", ref, "--", note], cwd=cwd, check=True, stdout=subprocess.DEVNULL)
     kept = lines[:start] + lines[end:]
     while kept and not kept[-1].strip():
         kept.pop()
