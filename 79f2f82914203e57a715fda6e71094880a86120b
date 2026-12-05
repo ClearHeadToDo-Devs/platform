@@ -1,0 +1,6 @@
+# review 20261205-080710/2: land by claude-opus-5-5
+clearhead-core/.cargo/config.toml:11: nit: 2#1 Comment says force overrides a shell TZ for everything cargo runs, including scripts/gate.sh; the gate's TZ matrix now deliberately relaxes it with --config env.TZ.force=false — Stale documentation could lead someone to 'simplify' the matrix back to plain env TZ=... cargo test, reintroducing the bug
+clearhead-core/crates/clearhead-core/tests/habit_slot_identity.rs:9: nit: 2#2 The zone-took-effect guard lives only in habit_slot_identity and silently returns when CLEARHEAD_TEST_TZ is unset — If that binary is ever dropped from the matrix invocation, the matrix loses its proof that the zone applied without any failure
+# fix 20261205-080710/3 by gpt-6.1-sol, answering review 2
+fixed: 2#1
+declined: 2#2 — Explicitly out of scope per the supplied human/orchestrator decision; only the configuration comment was authorized.
