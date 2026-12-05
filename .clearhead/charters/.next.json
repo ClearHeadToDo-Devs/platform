@@ -578,6 +578,11 @@
         "at": "2026-11-29T23:15:04Z",
         "by": "agent:claude",
         "text": "Darrion, 2026-11-29: fine as configured. Charter frontmatter parent: accepts the parent's full bare UUID (charters.md:23) as well as the quoted # form (reference_syntax.md:28); everywhere else a bare reference is an alias. The W018 migration need not rewrite bare UUIDs in parent:."
+      },
+      {
+        "at": "2026-12-05T09:25:10Z",
+        "by": "agent:claude",
+        "text": "Step 3 landed 2026-12-05: Core =core-uuid-ref-lints (W018, W011, lint file --fix), Core 0e34d00, platform 426e566, run 20261205-090042. Step 4 filed as Core =cli-uuid-ref-args, blocked on =urn-uuid-ref (does urn:uuid: stay a UUID reference?)."
       }
     ],
     "01a226e3-fdf9-7001-be03-87e4a3a248cb": [
