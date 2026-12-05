@@ -1,5 +1,5 @@
 {
-  "$schema": "https://clearhead.dev/schemas/v0.8.0/charter_metadata.schema.json",
+  "$schema": "https://clearhead.dev/schemas/v0.10.0/charter_metadata.schema.json",
   "charter": {
     "id": "019c4f48-6441-75dd-b285-33718b9be996"
   },
@@ -583,6 +583,11 @@
         "at": "2026-12-05T09:25:10Z",
         "by": "agent:claude",
         "text": "Step 3 landed 2026-12-05: Core =core-uuid-ref-lints (W018, W011, lint file --fix), Core 0e34d00, platform 426e566, run 20261205-090042. Step 4 filed as Core =cli-uuid-ref-args, blocked on =urn-uuid-ref (does urn:uuid: stay a UUID reference?)."
+      },
+      {
+        "at": "2026-12-05T17:25:53Z",
+        "by": "agent:claude",
+        "text": "Step 5 done 2026-12-05 (Darrion: \"make the transition\"): devbox and desktop run Core 307d02c (grammar v0.14.0); lint --fix in agent-sandbox 1bebc51, platform 79d8d4d, chezmoi 8848f03; nvim parser at release v0.14.0 (chezmoi 6c8da96). All five steps landed. The blocked Habit fixes run 20261128-195842 can resume."
       }
     ],
     "01a226e3-fdf9-7001-be03-87e4a3a248cb": [
