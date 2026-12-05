@@ -1,0 +1,2 @@
+# verdict: facilitator agrees with the review (2026-12-05T11:07:40+00:00)
+note: Agree: both findings real (4#1 could rename an unrelated action); the fix also guarded three charter title searches that had no guard. Paths start at a root charter as Core already resolves them (treated as how).
