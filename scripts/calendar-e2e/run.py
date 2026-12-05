@@ -338,7 +338,8 @@ def same_field_conflict_exits_2(s):
     action_id = s.add_action()
     s.sync()
     local_block = "2037-01-07T13:00:00Z/2037-01-07T14:00:00Z"
-    s.cli("update", "action", action_id, "--scheduled-at", local_block)
+    # read actions gives a bare UUID, which the CLI reads as an alias.
+    s.cli("update", "action", f"urn:uuid:{action_id}", "--scheduled-at", local_block)
     s.edit_event(start=START + timedelta(days=1, hours=2))
     step, result = s.cycle()
     require((step, result.returncode) == ("clearhead", 2),
