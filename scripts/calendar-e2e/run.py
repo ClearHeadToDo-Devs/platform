@@ -353,6 +353,12 @@ def same_field_conflict_exits_2(s):
     require(result.returncode == 2, "conflict was not left unresolved")
 
 
+def workspace_snapshot(root):
+    """Directories and exact bytes, including local Actions, sync state and vdir."""
+    return {str(path.relative_to(root)): None if path.is_dir() else path.read_bytes().hex()
+            for path in sorted(root.rglob("*"))}
+
+
 def empty_or_moved_vdir_deletes_nothing(s):
     action_id = s.add_action()
     s.sync()
@@ -360,7 +366,7 @@ def empty_or_moved_vdir_deletes_nothing(s):
     require(len(remote) == 1, "safety test needs a populated server")
     plans = s.data / "plans"
     plans.rename(s.data / "plans-moved")
-    for state in ("moved", "empty", "direct-empty"):
+    for state in ("moved", "empty", "direct-empty", "force-empty"):
         if state != "moved":
             # A safe pull or ClearHead may have restored the directory. Reset
             # it before each empty probe, retaining vdirsyncer's status database.
@@ -368,12 +374,15 @@ def empty_or_moved_vdir_deletes_nothing(s):
                 shutil.rmtree(plans)
             (plans / "rehearsal").mkdir(parents=True)
         before = s.resources()
-        if state == "direct-empty":
-            # Bypass vdirsyncer's empty-collection guard: exercise ClearHead's
-            # own missing-projection handling with no preceding transport pull.
-            step, result = "clearhead", s.cli("sync", "calendar", checked=False)
+        local_before = workspace_snapshot(s.data)
+        if state in ("direct-empty", "force-empty"):
+            # Bypass transport to check both ClearHead's refusal and the
+            # explicit opt-in to accepting an emptied calendar (Decision 69).
+            flags = ("--force-delete",) if state == "force-empty" else ()
+            step, result = "clearhead", s.cli("sync", "calendar", *flags, checked=False)
         else:
             step, result = s.cycle()
+        local_after = workspace_snapshot(s.data)
         after = s.resources()
         # Keep byte-exact server snapshots plus the stopping step even on FAIL.
         snapshots = {
@@ -383,11 +392,21 @@ def empty_or_moved_vdir_deletes_nothing(s):
         }
         with (s.root / "safety-probes.jsonl").open("a") as log:
             log.write(json.dumps({"state": state, "step": step,
-                                  "returncode": result.returncode, **snapshots}) + "\n")
+                                  "returncode": result.returncode, **snapshots,
+                                  "local_before": local_before, "local_after": local_after}) + "\n")
         require(before == remote and after == before,
                 f"{state} vdir changed a server resource (href, ETag or content); "
                 f"{step} exited {result.returncode}; see safety-probes.jsonl")
+        if state == "direct-empty":
+            require(result.returncode != 0, "direct-empty vdir must be refused with nonzero exit")
+            require(local_before == local_after,
+                    "direct-empty refusal changed local workspace bytes; see safety-probes.jsonl")
         actions = s.actions()
+        if state == "force-empty":
+            require(result.returncode == 0, "--force-delete failed to accept the emptied calendar")
+            require(any(a["id"] == action_id and not a.get("scheduledDateTime") for a in actions),
+                    f"--force-delete did not unschedule the original Action: {actions!r}")
+            continue
         require(any(a["id"] == action_id and a.get("scheduledDateTime") == BLOCK for a in actions),
                 f"=empty-vdir-unschedules: {state} vdir lost the original Action schedule; "
                 f"expected scheduledDateTime={BLOCK!r} for Action {action_id}; "

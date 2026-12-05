@@ -112,31 +112,66 @@ class RunnerTests(unittest.TestCase):
         ]
         scenario.resources.return_value = {"/one.ics": ('"etag"', b"calendar")}
         scenario.cycle.return_value = ("pull", result(1))
-        scenario.cli.return_value = result()
+        scenario.cli.side_effect = [result(1), result()]
+        scheduled = scenario.actions.return_value
+        scenario.actions.side_effect = [scheduled] * 3 + [[{"id": "one", "scheduledDateTime": None}]]
         return scenario
 
     def test_empty_vdir_probes_record_stop_and_test_clearhead_directly(self):
         with tempfile.TemporaryDirectory() as directory:
             scenario = self.safety_scenario(directory)
             def direct(*args, **kwargs):
-                self.assertEqual(args, ("sync", "calendar"))
+                self.assertIn(args, (("sync", "calendar"), ("sync", "calendar", "--force-delete")))
                 self.assertEqual(kwargs, {"checked": False})
                 self.assertFalse(list((scenario.data / "plans").rglob("*.ics")))
-                return result()
+                return result(0 if "--force-delete" in args else 1)
             scenario.cli.side_effect = direct
             runner.empty_or_moved_vdir_deletes_nothing(scenario)
-            scenario.cli.assert_called_once()
+            self.assertEqual(scenario.cli.call_count, 2)
+            scenario.cli.assert_any_call("sync", "calendar", "--force-delete", checked=False)
             self.assertEqual(scenario.cycle.call_count, 2)
             records = [runner.json.loads(line) for line in
                        (scenario.root / "safety-probes.jsonl").read_text().splitlines()]
             self.assertEqual([(r["state"], r["step"], r["returncode"]) for r in records],
                              [("moved", "pull", 1), ("empty", "pull", 1),
-                              ("direct-empty", "clearhead", 0)])
+                              ("direct-empty", "clearhead", 1),
+                              ("force-empty", "clearhead", 0)])
             for record in records:
                 self.assertEqual(record["before"], record["after"])
                 self.assertIn("/one.ics", record["before"])
                 self.assertIn("etag", record["before"]["/one.ics"])
                 self.assertIn("content_hex", record["before"]["/one.ics"])
+                if record["state"] == "direct-empty":
+                    self.assertEqual(record["local_before"], record["local_after"])
+
+    def test_direct_empty_refuses_and_changes_no_local_bytes(self):
+        for path in ("charters/rehearsal.actions", "sync/plans.json", "plans/rehearsal/new.ics"):
+            with self.subTest(path=path), tempfile.TemporaryDirectory() as directory:
+                scenario = self.safety_scenario(directory)
+                def mutate(*args, **kwargs):
+                    target = scenario.data / path
+                    target.parent.mkdir(parents=True, exist_ok=True)
+                    target.write_bytes(b"changed")
+                    return result(1)
+                scenario.cli.side_effect = mutate
+                with self.assertRaisesRegex(AssertionError, "local"):
+                    runner.empty_or_moved_vdir_deletes_nothing(scenario)
+        with tempfile.TemporaryDirectory() as directory:
+            scenario = self.safety_scenario(directory)
+            scenario.cli.side_effect = [result(), result()]
+            with self.assertRaisesRegex(AssertionError, "refus"):
+                runner.empty_or_moved_vdir_deletes_nothing(scenario)
+
+    def test_force_empty_requires_success_and_unschedules_original_action(self):
+        for code, actions in ((1, [{"id": "one"}]),
+                              (0, [{"id": "one", "scheduledDateTime": runner.BLOCK}]),
+                              (0, [])):
+            with self.subTest(code=code, actions=actions), tempfile.TemporaryDirectory() as directory:
+                scenario = self.safety_scenario(directory)
+                scenario.cli.side_effect = [result(1), result(code)]
+                scenario.actions.side_effect = [scenario.actions.return_value] * 3 + [actions]
+                with self.assertRaisesRegex(AssertionError, "force"):
+                    runner.empty_or_moved_vdir_deletes_nothing(scenario)
 
     def test_vdir_safety_detects_href_etag_content_and_schedule_changes(self):
         for remote in ({"/other.ics": ('"etag"', b"calendar")},
