@@ -193,6 +193,11 @@
         "at": "2026-12-05T04:42:10Z",
         "by": "agent:claude",
         "text": "Brief, 2026-12-05 (facilitator). Tests first, in Core and in-process: a sync that pushed a scheduled one-off Action, then an emptied plans vdir and then a missing one, then sync calendar. Expect the Action's @ schedule and the sync state unchanged, and no deletion queued for the server. Cover the partial case too: a vdir that lost some resources but not all is a real deletion for those resources (Decision 64 only protects an empty or moved projection); say so in a test rather than guessing. The sandbox has no Radicale, so scenario 06 is not runnable there; the facilitator runs scripts/calendar-e2e on devbox after the run. Do not touch =one-off-dup or =caldav-move-zone."
+      },
+      {
+        "at": "2026-12-05T04:58:42Z",
+        "by": "agent:claude",
+        "text": "2026-12-05: run 20261205-044224 (pi) passes scenario 06 on devbox, but the Claude review says do not land: moving a synced Action into a new charter defers that charter and duplicates the Action, and a deferred charter is stuck with no exit. Also, the rule I cited when filing (Decision 64: an empty projection deletes nothing) is not in Decision 64 or the spec; it was mine. Blocked on =empty-collection-rule."
       }
     ]
   }
