@@ -6,9 +6,30 @@ status: stable
 generated: { by: human:Darrion, at: 2025-11-01 }
 ---
 
-**Last Updated:** November 6th 2026 **Status:** Living Document
+**Last Updated:** December 7th 2026 **Status:** Living Document
 
 This document records decisions that bind more than one repository: the specification, repository topology, and shared tooling. A decision only one repository must honor lives in that repository's `docs/DECISIONS.md` (see [Where knowledge lives](CONTRIBUTING.md#where-knowledge-lives)). Some older entries below predate that split. Each decision includes context, rationale, alternatives considered, and trade-offs.
+
+---
+
+## Decision 70: An Area of Focus Is an Objective That Is Maintained
+
+Decided by Darrion on 2026-12-07, in conversation with the facilitator. An area of focus (car, health, a product) is
+an objective file whose state is kept up rather than reached once, as ontology Decision 2 already allows ("achieved
+once or maintained"). Areas get no document type, config list or tag of their own. A charter that serves an area
+names it in `objectives:`, and narrower objectives sit under it as sub-objectives. This settles the question
+Decision 43 left open. The structure exists today, so nothing in the specification or Core has to change for it.
+
+**Consequence:** `doctor` reports a charter that names no objective as information, not a warning (the inbox and
+someday-maybe have none by design), and does the same for a `New` charter holding open actions; an in-progress
+action under a `New` charter stays a warning (process.md). That needs an information level in `doctor`
+(platform =doctor-planning-warnings).
+
+**Alternatives rejected:** areas as a workspace config list that charters and objectives reference (a second list
+beside `objectives/` saying the same thing); areas as contexts (Decision 43).
+
+**Left open:** whether an objective may hold actions and habits directly, so an area's loose work lives under it
+(the areas-and-inbox charter's step 2).
 
 ---
 
@@ -452,7 +473,7 @@ Decided 2026-10-01 by the human, while drafting the mapping in `specifications/o
 
 Decided 2026-10-01 by the human. The specification represents the domain exactly as the ontology grounds it (`ontology/docs/domain.md`): CCO v2.2 and IAO terms, nothing of ClearHead's own. Core is the adherent that matters: it projects every workspace straight to that graph, and that projection is the core code change. The specification states the mapping from each DSL, charter and objective field to its pattern, with SHACL shapes for the output (Decision 42); the CLI's saved queries move to the new graph with their row shapes unchanged; the v4 namespace is retired.
 
-- A plus-tag is a context: a condition on where, with what or by whom an action can be done. The set is open; any tag the user writes is a context. Areas of focus are not contexts (they may become their own document type; that is undecided).
+- A plus-tag is a context: a condition on where, with what or by whom an action can be done. The set is open; any tag the user writes is a context. Areas of focus are not contexts (Decision 70: an area is a maintained objective).
 - A plan's objective is an objective file. A charter names its objectives in frontmatter, and `init` seeds the root charter an objective file. A charter with none is a gap `doctor` reports, never a refusal to load.
 
 **Alternatives rejected:** a compact ClearHead graph plus a published mapping to the standard terms (mints a vocabulary, against ontology Decision 1, and leaves two graphs to keep in sync); RDF only as an export, with queries answered from the domain model (gives up meaning in data); a charter's "Done when" counting as its objective (the human: the objective is a file); topic tags beside contexts.
