@@ -6,9 +6,31 @@ status: stable
 generated: { by: human:Darrion, at: 2025-11-01 }
 ---
 
-**Last Updated:** December 7th 2026 **Status:** Living Document
+**Last Updated:** December 8th 2026 **Status:** Living Document
 
 This document records decisions that bind more than one repository: the specification, repository topology, and shared tooling. A decision only one repository must honor lives in that repository's `docs/DECISIONS.md` (see [Where knowledge lives](CONTRIBUTING.md#where-knowledge-lives)). Some older entries below predate that split. Each decision includes context, rationale, alternatives considered, and trade-offs.
+
+---
+
+## Decision 71: Process Lives at the Reporting Level
+
+Decided by Darrion on 2026-12-08, in conversation with the facilitator, while specifying `doctor`. The ontology says
+what entities exist, what state each is written in and how they relate. A process says what those facts mean for
+attention: what is engaged, what needs a look. Process structures the specification describes are implemented as
+reports, named queries over the application graph that ship as defaults and are changed through the standard query
+configuration (a project's `.clearhead/queries/`, the user's `<config>/queries/`), not as rules inside Core. A
+charter's `state` stays data; what `New` means for engagement is the default process's report. The ontology already
+draws this line: `charters.schema.json` says engagement eligibility is derived and not serialized.
+
+**Consequence:** `doctor`'s built-in checks are integrity checks, wrong under any process: syntax, identity,
+references, sidecars and configuration. Process checks become reports. process.md's admission and contradiction rules
+become the default process rather than rules of the data, and Core's engagement filter becomes a query.
+
+**Alternatives rejected:** process rules in Core behind configuration switches (each new way of working needs a Core
+change); process checks as fixed `doctor` rules (one way of working would define a healthy workspace).
+
+**Left open:** how a report declares itself a check and its level, so `doctor` can run it; whether a project query
+overrides a built-in of the same name.
 
 ---
 
@@ -24,6 +46,9 @@ Decision 43 left open. The structure exists today, so nothing in the specificati
 someday-maybe have none by design), and does the same for a `New` charter holding open actions; an in-progress
 action under a `New` charter stays a warning (process.md). That needs an information level in `doctor`
 (platform =doctor-planning-warnings).
+
+**Amended 2026-12-08:** a `New` charter's actions that are not in progress get no finding at all; that is
+planning. Both remaining checks are process, so under Decision 71 they become reports rather than `doctor` rules.
 
 **Alternatives rejected:** areas as a workspace config list that charters and objectives reference (a second list
 beside `objectives/` saying the same thing); areas as contexts (Decision 43).
