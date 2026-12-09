@@ -1,5 +1,5 @@
 {
-  "$schema": "https://clearhead.dev/schemas/v0.8.0/charter_metadata.schema.json",
+  "$schema": "https://clearhead.dev/schemas/v0.10.0/charter_metadata.schema.json",
   "actions": {
     "01a12c17-0314-7f10-8628-3f27adcb36ac": {
       "created": "2026-10-11T17:51:08.052Z"
@@ -54,6 +54,21 @@
     },
     "01a1b72b-6f80-7961-a9ef-916e962ee623": {
       "created": "2026-11-07T18:00:39.552Z"
+    },
+    "01a220e9-9f65-7ec0-bfe5-dcf92fcffa2f": {
+      "created": "2026-11-28T06:48:31.333Z"
+    },
+    "01a22326-80e0-7303-bccc-b7342fff7cfe": {
+      "created": "2026-11-28T17:14:15.648Z"
+    },
+    "01a22326-812a-7c80-befe-8553fc2aa6e2": {
+      "created": "2026-11-28T17:14:15.722Z"
+    },
+    "01a22580-eae6-75b1-b59b-bb4ba9fcac36": {
+      "created": "2026-11-29T04:12:15.462Z"
+    },
+    "01a23adb-5352-79c2-bc15-50aa2e80082e": {
+      "created": "2026-12-03T07:43:01.970Z"
     }
   },
   "notes": {
@@ -128,88 +143,6 @@
         "at": "2026-11-29T22:48:51Z",
         "by": "agent:claude",
         "text": "UNBLOCKED (facilitator, 2026-11-29): the decision is made. Darrion chose escaping TEXT in Core over icalendar's parser writer (assistant =habit-serializer-choice), and =habit-escape-writer-check held (Core 9d4c699): values reparse to themselves, no DTSTAMP or UID added, EXDATE, X- params and RECURRENCE-ID keep meaning, writes are byte-stable. Beyond escaping, Core must quote parameter values containing : ; , (the parser drops DQUOTEs). Property order inside a component is not preserved; meaning is. Estimated 60-70 lines in production. Next: move the series and occurrence edits onto that writer and retire the text patcher, after =core-uuid-ref-resolver lands so Core's gate is green."
-      }
-    ],
-    "01a2236d-113c-7102-9544-4fdffa92dff8": [
-      {
-        "at": "2026-11-28T19:17:45Z",
-        "by": "agent:claude",
-        "text": "Already fixed by Core f95d1c1 (run 20261128-064912/7): apply_sidecars compares each fact before marking dirty; covered by a_same_frame_block_pull_does_not_rewrite_unchanged_sidecar_facts. Checked by the facilitator 2026-11-28."
-      }
-    ],
-    "01a22fe0-0dd6-7a73-8e2d-afcdc2f976fb": [
-      {
-        "at": "2026-12-01T04:33:53Z",
-        "by": "agent:claude",
-        "text": "Facilitator, 04:33Z, second workspace: after the duplicate appeared, sync/plans.json had dropped the original Action's entry, and moving the event's DTSTART in the .ics (20270105T090000Z to 20270106T100000Z, no DTEND) made sync report 'pull calendar -> action unscheduled' and strip the original Action's date instead of moving it. So a calendar edit can lose a real date, not only add a copy."
-      },
-      {
-        "at": "2026-12-02T03:13:07Z",
-        "by": "agent:claude",
-        "text": "2026-12-02, facilitator: raised to p1 for the ClearHead steward. Darrion named Radicale sync on tiny-server the big thing next to Jellyfin, and this bug is now the one ClearHead-side blocker: Darrion's real workspace (desktop, backup-admin ~/.local/share/clearhead) has scheduled one-offs, and each would be doubled. The Plan-to-Habit rename no longer holds the timer: vdirsyncer refuses to sync an emptied storage (StorageEmpty, needs --force-delete), so a moved plans vdir fails loudly. A fix needs a release, then the personal-os pin (packages/clearhead/release.json) moves."
-      }
-    ],
-    "01a2357e-863d-7141-a47c-f9ace3dcab21": [
-      {
-        "at": "2026-12-02T07:15:57Z",
-        "by": "agent:claude",
-        "text": "Darrion, 2026-12-02: scenarios and setup guidance in platform (Decision 68); personal-os runs them as a deployment check."
-      }
-    ],
-    "01a2359c-2cf9-7fd3-870c-7dd15c78c927": [
-      {
-        "at": "2026-12-03T07:18:31Z",
-        "by": "agent:claude",
-        "text": "2026-12-03 07:18Z: dispatched by the facilitator (pi gpt-6.1-sol, label calendar-e2e); Claude review next. Predicted as calendar-e2e/*."
-      },
-      {
-        "at": "2026-12-03T07:37:10Z",
-        "by": "agent:claude",
-        "text": "2026-12-03 07:36Z host run by the facilitator on the desktop (Radicale 3.9.2, vdirsyncer 0.19 via uv, core 82c87ee+2fe87c7): PASS 05 conflict exit 2, 06 empty vdir deletes nothing; FAIL 01 =one-off-dup (expected red), FAIL 03 CalDAV retitle did not reach the original Action (new finding; v0.6.0 notes said dates reconcile, not titles); XFAIL 02, 04 (Decision 64). Claude review running. The worker's [x] waits on review and landing."
-      },
-      {
-        "at": "2026-12-03T07:44:53Z",
-        "by": "agent:claude",
-        "text": "2026-12-03 07:44Z host rerun after fix round (platform 22a9b0a b690696 96dbcb5, core 5f92da0, unlanded in run 20261203-071821): PASS 05; FAIL 01 (=one-off-dup, expected); XFAIL 02, 03b, 04; FAIL 03a and ERROR 06 look like harness defects from the fix round: 03a's artifacts show the CalDAV move DID land on the original Action (@2037-01-06T11:00/12:00Z) beside the one-off-dup copy, and 06 raises KeyError 'scheduledDateTime' (likely the same JSON field read). Next: second fix round for 03a/06 (read the field clearhead actually emits), host rerun, agent-land, push, complete. Artifacts on the desktop: /var/tmp/cal-e2e-artifacts. Runner on the desktop: /var/tmp/cal-e2e, script e2e-run.sh in the facilitator scratchpad."
-      },
-      {
-        "at": "2026-12-03T08:01:45Z",
-        "by": "agent:claude",
-        "text": "2026-12-03 08:01Z correction to the 07:44Z note: 03a and 06 are product bugs, not harness defects. Reproduced on devbox (venv Radicale 3.9.2 + vdirsyncer 0.19.3, /var/tmp/cal-e2e-venv; artifacts /var/tmp/cal-e2e-artifacts-devbox). 06: a direct clearhead sync calendar on an empty plans vdir exits 0 and strips the Action's schedule (=empty-vdir-unschedules, p1). 03a: the move lands but the start loses its Z (=caldav-move-zone). Second fix round (pi, review file from the host run) only makes 06 FAIL instead of ERROR and prints the actual values. Next: devbox rerun, agent-land, push, complete. Devbox can now run the scenarios, so the desktop isn't needed."
-      },
-      {
-        "at": "2026-12-03T08:06:45Z",
-        "by": "agent:claude",
-        "text": "2026-12-03 08:07Z: fix round 5 (6881c2a) done; devbox rerun: PASS 05; FAIL 01 =one-off-dup, 03a =caldav-move-zone, 06 =empty-vdir-unschedules (each names its bug, no ERROR); XFAIL 02 03b 04. Harvested. Landing held: Core main carries four commits deliberately unpushed while Core's gate is red (d289566 9d4daa0 0ed366b 9d4c699; =curr4-test-lock), so platform can't pin a pushed Core merge yet; also agent-land would merge into the Core checkout's branch chore/retire-read-query. Both merges are clean (git merge-tree). When Core main is pushable: merge agent/20261203-071821 into Core main from platform/.worktrees/clearhead-core, then platform, push both, complete. Nit accepted: 03a/03b/05 messages index scheduledDateTime directly."
-      },
-      {
-        "at": "2026-12-05T04:41:11Z",
-        "by": "agent:claude",
-        "text": "Landed 2026-12-05: platform 7da7d6f, Core 1b111b3 (after curr4 cleared Core's gate). Reds on filed bugs: 01 =one-off-dup, 03a =caldav-move-zone, 06 =empty-vdir-unschedules."
-      }
-    ],
-    "01a23aeb-b7ef-7381-a30a-dfb7d2f7d602": [
-      {
-        "at": "2026-12-05T04:42:10Z",
-        "by": "agent:claude",
-        "text": "Brief, 2026-12-05 (facilitator). Tests first, in Core and in-process: a sync that pushed a scheduled one-off Action, then an emptied plans vdir and then a missing one, then sync calendar. Expect the Action's @ schedule and the sync state unchanged, and no deletion queued for the server. Cover the partial case too: a vdir that lost some resources but not all is a real deletion for those resources (Decision 64 only protects an empty or moved projection); say so in a test rather than guessing. The sandbox has no Radicale, so scenario 06 is not runnable there; the facilitator runs scripts/calendar-e2e on devbox after the run. Do not touch =one-off-dup or =caldav-move-zone."
-      },
-      {
-        "at": "2026-12-05T04:58:42Z",
-        "by": "agent:claude",
-        "text": "2026-12-05: run 20261205-044224 (pi) passes scenario 06 on devbox, but the Claude review says do not land: moving a synced Action into a new charter defers that charter and duplicates the Action, and a deferred charter is stuck with no exit. Also, the rule I cited when filing (Decision 64: an empty projection deletes nothing) is not in Decision 64 or the spec; it was mine. Blocked on =empty-collection-rule."
-      },
-      {
-        "at": "2026-12-05T05:11:48Z",
-        "by": "agent:claude",
-        "text": "Rebrief per Decision 69 (2026-12-05): drop the per-charter deferral. Guard the whole plans vdir only: if it is missing, or every collection with sync history is empty, sync calendar changes nothing and exits nonzero with a clear message; --force-delete proceeds. One emptied collection among others is ordinary deletion (spec process.md Plans), so the three tests rewritten in 5830415 go back to expecting unschedule. Scenario 06 should expect the refusal."
-      }
-    ],
-    "01a24491-74cd-7c10-bc94-7bda9d6d1ddf": [
-      {
-        "at": "2026-12-05T05:11:48Z",
-        "by": "agent:claude",
-        "text": "Darrion, 2026-12-05: A plus a whole-root guard with --force-delete (Decision 69)."
       }
     ]
   }

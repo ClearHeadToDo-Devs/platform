@@ -160,9 +160,6 @@
     "01a1a977-e5b6-7b81-b249-ebc5634e94f9": {
       "created": "2026-11-05T02:09:29.526Z"
     },
-    "01a1ab37-1fa0-7c13-ac0c-aad724eaa129": {
-      "created": "2026-11-05T10:17:58.944Z"
-    },
     "01a1ab37-39ce-7511-9eb7-98b83ed9ee93": {
       "created": "2026-11-05T10:18:05.646Z"
     },
@@ -177,9 +174,6 @@
     },
     "01a1b72b-6f80-7961-a9ef-916e962ee623": {
       "created": "2026-11-07T18:00:39.552Z"
-    },
-    "01a1b72b-6f9a-7881-9388-6fd2dfef576d": {
-      "created": "2026-11-07T18:00:39.578Z"
     },
     "01a1b766-0474-7b51-9431-2587d63ff3fd": {
       "created": "2026-11-07T19:04:38.772Z"
@@ -252,6 +246,18 @@
     },
     "01a2114f-2b0f-7c40-bc96-7ff5b00494d9": {
       "created": "2026-11-25T06:05:30.767Z"
+    },
+    "01a21e5c-c052-7140-84a6-49f9dc21d961": {
+      "created": "2026-11-27T18:55:24.754Z"
+    },
+    "01a228ce-582a-7412-848e-6b9d3e6fffe9": {
+      "created": "2026-11-29T19:35:41.354Z"
+    },
+    "01a24ebc-0ec3-7360-81e9-7e9b081618bb": {
+      "created": "2026-12-07T04:21:17.123Z"
+    },
+    "01a253c7-4d78-7d73-bb03-ffebd7838fa5": {
+      "created": "2026-12-08T03:51:40.152Z"
     }
   },
   "notes": {
@@ -412,35 +418,11 @@
         "text": "From =close-individually; checked at Core 5e18864. Decision 58 called W002 'an optional lint'. A general capability, not part of =close-individually."
       }
     ],
-    "01a1ab37-1fa0-7c13-ac0c-aad724eaa129": [
-      {
-        "at": "2026-11-25T06:50:09Z",
-        "by": "Darrion",
-        "text": "im thinking no? because unless we need a specific template for that charter tree we want to structure"
-      },
-      {
-        "at": "2026-11-25T07:08:07Z",
-        "by": "agent:claude",
-        "text": "Darrion chose A: templates are defined once at the workspace level (root templates/) and used by every charter. Core's charter-local templates/ lookup goes; no workspace in platform has a charter-local templates/ folder, so nothing is lost. Follow-up: remove-charter-local-templates in Core."
-      }
-    ],
     "01a1abe9-2640-7d00-a878-621b82adcff3": [
       {
         "at": "2026-11-25T01:18:25Z",
         "by": "agent:facilitator",
         "text": "Nit from review 20261105-101921/3: harmless, but looser than the published key."
-      }
-    ],
-    "01a1b72b-6f9a-7881-9388-6fd2dfef576d": [
-      {
-        "at": "2026-11-26T20:18:54Z",
-        "by": "agent:facilitator",
-        "text": "Named-template E002 is drafted on Core v0.5.0: lint and doctor report source lines; Core gate passes. E009 still needs workspace-wide resolution. The unlanded 20261107-201713 resolver matched display names and ignored workspace ambiguity, so it was not carried forward. Core already declares spec v0.8.0, which includes the approved reference correction."
-      },
-      {
-        "at": "2026-11-26T23:38:50Z",
-        "by": "agent:facilitator",
-        "text": "E009 and the corresponding template guards are drafted for review. The shared workspace resolver checks Action and Habit-step ancestry; lint/doctor and saved LSP report the source line. Core gate, v0.8.0 fixture pair and CLI conformance passed. Holding completion until review."
       }
     ],
     "01a1b77b-4600-7761-9ce4-3e4e04b03141": [
@@ -554,80 +536,6 @@
         "at": "2026-11-25T05:18:44Z",
         "by": "agent:claude",
         "text": "Grammar 0.12.0 released and published 2026-11-25; Core 9f692ea moves its pin and adds the with_typed_predecessor snapshot, so Core's suite is green again. Still left: E009/W008/W009 (absent from Core), and index chain and graph dependencies drop charter targets."
-      }
-    ],
-    "01a219c7-3adf-70d2-8fc1-978d978d3add": [
-      {
-        "at": "2026-11-27T01:05:44Z",
-        "by": "agent:facilitator",
-        "text": "E002 pilot ran the same published weekly Habit bytes as a named template against Core 516fc18 and e3fd131. Insta showed scope warning/exit 0 become E002/exit 1, ID notices unchanged and zero workspace writes on both sides. The spec example documents the role change without duplicating source. Review the pilot before expanding commands."
-      },
-      {
-        "at": "2026-11-27T01:09:17Z",
-        "by": "agent:facilitator",
-        "text": "Pilot accepted for lint file. Format, complete and merge-actions are later snapshot cases; no expansion was included in this cycle."
-      }
-    ],
-    "01a224e4-1592-7ce3-92fd-77fded54682f": [
-      {
-        "at": "2026-11-29T05:08:18Z",
-        "by": "agent:claude",
-        "text": "Grammar released 2026-11-29: tree-sitter-actions v0.14.0 tagged and pushed (3873c04); crates.io publish waits on Darrion's environment approval (=approve-tsa-0-14). Core step filed as =core-uuid-ref-resolver in clearhead-core, not started: it needs 0.14.0 on crates.io. Measured with a local patch: the only red test is snapshots_from_examples with_short_uuid (stale snapshot, fixture now uses #). Core 9d4c699 stays unpushed until that step lands, since the pre-push gate is red."
-      },
-      {
-        "at": "2026-11-29T23:15:04Z",
-        "by": "agent:claude",
-        "text": "Darrion, 2026-11-29: fine as configured. Charter frontmatter parent: accepts the parent's full bare UUID (charters.md:23) as well as the quoted # form (reference_syntax.md:28); everywhere else a bare reference is an alias. The W018 migration need not rewrite bare UUIDs in parent:."
-      },
-      {
-        "at": "2026-12-05T09:25:10Z",
-        "by": "agent:claude",
-        "text": "Step 3 landed 2026-12-05: Core =core-uuid-ref-lints (W018, W011, lint file --fix), Core 0e34d00, platform 426e566, run 20261205-090042. Step 4 filed as Core =cli-uuid-ref-args, blocked on =urn-uuid-ref (does urn:uuid: stay a UUID reference?)."
-      },
-      {
-        "at": "2026-12-05T17:25:53Z",
-        "by": "agent:claude",
-        "text": "Step 5 done 2026-12-05 (Darrion: \"make the transition\"): devbox and desktop run Core 307d02c (grammar v0.14.0); lint --fix in agent-sandbox 1bebc51, platform 79d8d4d, chezmoi 8848f03; nvim parser at release v0.14.0 (chezmoi 6c8da96). All five steps landed. The blocked Habit fixes run 20261128-195842 can resume."
-      }
-    ],
-    "01a226e3-fdf9-7001-be03-87e4a3a248cb": [
-      {
-        "at": "2026-11-29T10:47:46Z",
-        "by": "agent:claude",
-        "text": "Duplicate drafts: branch c4-one-structure (d9b1fc6, 10:42) was committed minutes before the steward wake; the steward drafted the same work as c4-one-structure-steward (c14af2f). Both export cleanly; steward's passes the c4.nvim smoke test (38 elements, 6 views), has all 20 source links resolving at origin/main, unmodelled clean, Decision 66. Darrion: pick one to review; the other is deleted. Not landed."
-      },
-      {
-        "at": "2026-11-29T10:49:07Z",
-        "by": "agent:claude",
-        "text": "NEEDS DECISION: two complete drafts exist (branches c4-one-structure-steward, c4-one-structure); both pass the done criteria. Choice and comparison in docs/c4-drafts-hold.md. Tag moved +orchestrator to +human: Decision 63 needs Darrion's review before landing, and a third worker run would only add a draft."
-      }
-    ],
-    "01a228cd-acba-7770-ae43-22625474321d": [
-      {
-        "at": "2026-11-29T19:35:46Z",
-        "by": "agent:claude",
-        "text": "Landed locally in 2d5a584: Decision 67 added, LSP-to-parser arrow removed from structurizr. Not pushed: Darrion reviews first (Decision 63). Code move filed in clearhead-cli. Open: read --query not addressed; DSL not validated (no structurizr-cli here)."
-      }
-    ],
-    "01a22905-c515-76e3-a0ad-a0076cee4591": [
-      {
-        "at": "2026-11-29T22:48:06Z",
-        "by": "agent:claude",
-        "text": "ANSWER (Darrion, 2026-11-29 22:39Z): yes, release it. Done by the facilitator: specifications v0.10.0 (0427c7c, tag pushed); Core d289566 declares v0.10.0 and .sandbox/setup clones the declared release into /srv/cache and sets CLEARHEAD_SPEC_DIR. Against v0.10.0 only the with_short_uuid snapshot fails, the resolver's job. curr3 stopped; relaunched as curr4."
-      }
-    ],
-    "01a2299b-8d37-7c61-9c6f-0c0de396e802": [
-      {
-        "at": "2026-11-30T00:50:27Z",
-        "by": "agent:claude",
-        "text": "Darrion, 2026-11-30 (picker), confirming the 2026-11-29 23:15 answer: fine as configured. (b): charter frontmatter parent: accepts the parent's full bare UUID (charters.md:23) or the quoted '#uuid' form (reference_syntax.md:28); everywhere else a bare reference is an alias. No migration: W018 does not rewrite bare UUIDs in parent:. Facilitator resumes curr4 with a push-back."
-      }
-    ],
-    "01a24585-9066-77f3-9d89-effb6547a2a8": [
-      {
-        "at": "2026-12-05T09:37:53Z",
-        "by": "agent:claude",
-        "text": "Darrion, 2026-12-05: 'i think so right?' (leaning yes; asked whether the URN or the bare UUID is best practice). Facilitator answered: URN for machines (RFC 9562 namespace, shell-safe, same IRI as the RDF graph), full UUID only; # for people. Waiting on Darrion's go for the spec line."
       }
     ]
   }
