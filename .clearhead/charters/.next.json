@@ -537,6 +537,13 @@
         "by": "agent:claude",
         "text": "Grammar 0.12.0 released and published 2026-11-25; Core 9f692ea moves its pin and adds the with_typed_predecessor snapshot, so Core's suite is green again. Still left: E009/W008/W009 (absent from Core), and index chain and graph dependencies drop charter targets."
       }
+    ],
+    "01a259e2-4b57-7752-b29e-8557d70b770f": [
+      {
+        "at": "2026-12-11T22:01:34Z",
+        "by": "human:darrion",
+        "text": "see this is where the version check for checkhealth comes in especially for nvim for the cli its has the grammer statically built and for nvim that is why checking the structure via checkhealth is important"
+      }
     ]
   }
 }
