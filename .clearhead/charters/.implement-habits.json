@@ -146,6 +146,13 @@
         "by": "agent:claude",
         "text": "Landed in clearhead-core cbcf1d9: Habit sync edits series masters and overrides through icalendar with Core TEXT escaping (calendar/ics_write.rs); the byte-range .ics patcher is gone. Each Done-when clause holds: unit test a_series_edit_keeps_alarms_overrides_exceptions_and_extensions, assert_series_stable for idle byte-identity, habit_calendar_roundtrip green, gate passes. patch_text remains: it edits .actions text, not calendar resources."
       }
+    ],
+    "01a22326-80e0-7303-bccc-b7342fff7cfe": [
+      {
+        "at": "2026-12-13T22:29:22Z",
+        "by": "agent:claude",
+        "text": "Landed in clearhead-core ec89292: a local rename, description or block edit of a materialized occurrence now creates a RECURRENCE-ID override at its original slot (master copy minus recurrence, so alarms carry over); the master and lineage are unchanged. The calendar side of an un-overridden occurrence is now its merge base. Tests: a_local_occurrence_rename_reaches_the_calendar_as_an_override_of_its_slot_in_every_frame, a_local_occurrence_description_or_block_edit_reaches_the_calendar_as_an_override, a_calendar_series_rename_leaves_existing_occurrences_alone. Gap: IANA-zone series cannot materialize occurrences through text catch-up, so that frame is untested here."
+      }
     ]
   }
 }
