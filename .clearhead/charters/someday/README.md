@@ -22,4 +22,5 @@ This folder holds charters that are **bets, not commitments**. Each one came out
 - [[mobile-capture]] — inbound capture from the phone without abandoning local-first.
 - [[explainable-reasoning]] — a real reasoner, gated on evidence, with derivation transparency as a hard requirement.
 - [[semantic-token-augmentation]] — LSP semantic tokens that augment tree-sitter with computed meaning (overdue, dangling, blocked), projecting the linter's analysis into ambient colour instead of re-emitting syntax.
+- [[algebra-of-intention]] — semantic motions for intention: composable operations over the ontology, with laws as property tests; promoted when [[caldav]] closes.
 - [[application-ontology]] — a semantic layer for workspace-scoped operational facts and interface-facing projections, kept out of the core ontology until repetition proves the abstraction.
