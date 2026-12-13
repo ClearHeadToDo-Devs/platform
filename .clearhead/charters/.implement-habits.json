@@ -140,6 +140,11 @@
         "at": "2026-11-29T22:48:51Z",
         "by": "agent:claude",
         "text": "UNBLOCKED (facilitator, 2026-11-29): the decision is made. Darrion chose escaping TEXT in Core over icalendar's parser writer (assistant =habit-serializer-choice), and =habit-escape-writer-check held (Core 9d4c699): values reparse to themselves, no DTSTAMP or UID added, EXDATE, X- params and RECURRENCE-ID keep meaning, writes are byte-stable. Beyond escaping, Core must quote parameter values containing : ; , (the parser drops DQUOTEs). Property order inside a component is not preserved; meaning is. Estimated 60-70 lines in production. Next: move the series and occurrence edits onto that writer and retire the text patcher, after =core-uuid-ref-resolver lands so Core's gate is green."
+      },
+      {
+        "at": "2026-12-13T22:20:36Z",
+        "by": "agent:claude",
+        "text": "Landed in clearhead-core cbcf1d9: Habit sync edits series masters and overrides through icalendar with Core TEXT escaping (calendar/ics_write.rs); the byte-range .ics patcher is gone. Each Done-when clause holds: unit test a_series_edit_keeps_alarms_overrides_exceptions_and_extensions, assert_series_stable for idle byte-identity, habit_calendar_roundtrip green, gate passes. patch_text remains: it edits .actions text, not calendar resources."
       }
     ]
   }
