@@ -160,6 +160,20 @@
         "by": "agent:claude",
         "text": "Landed in clearhead-core 2f6ed46: catch-up and fast-forward expand one HabitSchedule (R: from @ plus RDATE minus EXDATE in the series frame); IANA zones follow DST per the spec fold/gap rules. Evidence: habit_catchup zone tests under the TZ matrix, two CLI roundtrip tests (LA series generates; phone RDATE becomes an occurrence), scratch run. Left: fast-forward on a zoned Habit untested end to end; an unnamable override slot aborts the sync instead of holding one resource."
       }
+    ],
+    "01a271a6-aaa1-7490-84d2-8de82384d705": [
+      {
+        "at": "2026-12-13T23:04:48Z",
+        "by": "agent:claude",
+        "text": "Landed in clearhead-core: render_action_mirror and render_habit_master write through ics_write, so a pushed rename no longer adds DTSTAMP/UID to the phone alarm. Unit test failed before; scratch e2e clean. Exports and legacy recurring writes still use the typed formatter."
+      }
+    ],
+    "01a271b1-6efd-72d1-b2de-7450a878518e": [
+      {
+        "at": "2026-12-13T23:16:52Z",
+        "by": "agent:claude",
+        "text": "Landed in clearhead-core 839dfa6 (with b38fae5: catch-up consumes the pending override it applies). adopt_series in calendar/habit_adoption.rs takes in a recurring VEVENT no Habit claims and no history touches: new UUID, UID in sidecar, line in <stem>.habits.actions, frame/exdate/rdate facts, overrides pending. Evidence: gate; roundtrip tests for an LA series with EXDATE, alarm and moved override through adopt, catch-up and idle syncs; scratch run with phone rename. Left: events with legacy history (=core-habit-migration); a foreign-UID event of a locally deleted Habit is taken in again; first-sync output lists converged fields."
+      }
     ]
   }
 }
