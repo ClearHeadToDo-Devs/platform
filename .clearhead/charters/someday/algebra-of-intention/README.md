@@ -83,6 +83,28 @@ Operations done by hand while stabilizing, with their friction. Recording them c
 | Make one charter wait on another | `predecessors:` in [[caldav]]'s frontmatter | exists |
 | Make this charter's promotion wait on [[caldav]] | prose, below | no relation a query can check |
 
+## Operators sketched
+
+### Elevate and lower: action ↔ charter (Darrion, 2026-12-13)
+
+Elevate makes an action a charter: its title becomes the header, its description the body, its children the charter's root actions. It keeps the id, since it is the same intention changing kind; predecessors and notes already name an action or a charter by UUID, so **nothing that pointed at it breaks**. Lower is the inverse, and the law is `lower(elevate(a)) = a`.
+
+| Action | Charter | Status |
+| --- | --- | --- |
+| title, description | header, body | fits |
+| alias, state | frontmatter `alias`, `state` (not-started → New, in-progress → Active, blocked → Blocked) | fits |
+| `:` due window | `base.dueDateTime` | exists in charters.md |
+| `<` predecessors | `predecessors` orders the charter; `base.predecessors` makes its actions wait. Which, or both? | open |
+| `~` sequential children | none | add a charter property |
+| `+` contexts | `base` key reserved, not specified | open |
+| `!` priority, `@` do-date | none | open |
+
+Each "open" row is where the round trip fails today: the property test decides which losses are acceptable and which need a charter property.
+
+### Unfold and fold: single-file charter ↔ directory
+
+Unfold moves `<c>.md`, `<c>.actions`, `<c>.completed.actions`, `<c>.habits.actions` and `.<c>.json` to `<c>/README.md`, `<c>/next.actions` and so on; fold is the inverse when nothing needs the directory. Needed whenever a charter gains plans or a child charter (workspace.md), including as a step of elevate. Same family as clearhead-core's open "rename a charter's files when its alias changes": both move a charter's files together, keeping ids.
+
 ## Promotion trigger
 
 Promote when [[caldav]] closes. It waits on `implement-habits`, so both are done by then: the everyday loop is stable and there is less open to compete with. Darrion, 2026-12-13: reduce complexity first.
