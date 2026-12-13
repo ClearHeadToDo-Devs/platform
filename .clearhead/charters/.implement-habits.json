@@ -153,6 +153,13 @@
         "by": "agent:claude",
         "text": "Landed in clearhead-core ec89292: a local rename, description or block edit of a materialized occurrence now creates a RECURRENCE-ID override at its original slot (master copy minus recurrence, so alarms carry over); the master and lineage are unchanged. The calendar side of an un-overridden occurrence is now its merge base. Tests: a_local_occurrence_rename_reaches_the_calendar_as_an_override_of_its_slot_in_every_frame, a_local_occurrence_description_or_block_edit_reaches_the_calendar_as_an_override, a_calendar_series_rename_leaves_existing_occurrences_alone. Gap: IANA-zone series cannot materialize occurrences through text catch-up, so that frame is untested here."
       }
+    ],
+    "01a27197-ec0c-73b2-add0-96cc66e78ae1": [
+      {
+        "at": "2026-12-13T22:48:51Z",
+        "by": "agent:claude",
+        "text": "Landed in clearhead-core 2f6ed46: catch-up and fast-forward expand one HabitSchedule (R: from @ plus RDATE minus EXDATE in the series frame); IANA zones follow DST per the spec fold/gap rules. Evidence: habit_catchup zone tests under the TZ matrix, two CLI roundtrip tests (LA series generates; phone RDATE becomes an occurrence), scratch run. Left: fast-forward on a zoned Habit untested end to end; an unnamable override slot aborts the sync instead of holding one resource."
+      }
     ]
   }
 }
