@@ -28,6 +28,13 @@
         "by": "agent:facilitator",
         "text": "Decided 2026-09-24: doctor is the persistent view of workspace state."
       }
+    ],
+    "01a23adb-5352-79c2-bc15-50aa2e80082e": [
+      {
+        "at": "2026-12-13T10:27:39Z",
+        "by": "agent:claude",
+        "text": "Landed in clearhead-core 1dd49d3: one-off VEVENT name and description merge three-way; an event with no base takes the Action value for now (Darrion, 2026-12-13). Gate green; scratch round trip verified. Host scenario 03b not rerun: =rerun-03b-retitle."
+      }
     ]
   }
 }
