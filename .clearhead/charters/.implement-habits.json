@@ -114,6 +114,18 @@
         "text": "Added --fast-forward <habit>: preview or record explicit EXDATEs for due, unmaterialized slots of one Habit, leaving the next future slot for normal catch-up. CLI tests preserve history, reject ambiguous aliases, and show edited rules can still introduce unexcluded slots. Full Core gate passes."
       }
     ],
+    "01a176a3-0da5-7b82-93fb-9d99e7fddae8": [
+      {
+        "at": "2026-12-14T07:13:42Z",
+        "by": "agent:claude",
+        "text": "Darrion 2026-12-14: in a terminal, sync prompts accept/revert/defer per proposal; scripts and agents answer by name with --accept <ref>, --revert <ref> (repeatable) and --accept-all; field conflicts keep --conflict; a run with no terminal and no answer defers, lists the proposal with its id and exits 2. Recorded as an amendment to platform Decision 56. Today's guard (clearhead-core 29c1ba8) holds a one-off made recurring with a warning; this action replaces that hold with the proposal."
+      },
+      {
+        "at": "2026-12-14T08:00:02Z",
+        "by": "agent:claude",
+        "text": "Done in clearhead-core 33707ca, 0f74d4b, d88b74b, e3c0f87, f09a634: proposals both ways with effects, deferral (exit 2), --accept/--revert (alias or id)/--accept-all, and a terminal prompt. Accepting recurring -> one-off completes the Habit ([x], Decision 56: converted, not abandoned). Hand-checked both directions on a scratch workspace: proposal, accept, idle sync, apply habits, dependent unblocked when the first occurrence completed. Also fixed on the way: calendar write-back starred every line with *charter (58cf0fe, present since at least 2026-10-14). Follow-ups: =kind-change-dangling-window (decision), =kind-change-limits, =occurrence-alias-copies."
+      }
+    ],
     "01a176a3-0dc4-7ed3-b0d0-44744df781c0": [
       {
         "at": "2026-12-14T05:59:17Z",
