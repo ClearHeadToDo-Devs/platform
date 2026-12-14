@@ -200,6 +200,18 @@
         "by": "agent:claude",
         "text": "Done in clearhead-core 92e36bf..8578a32 (14 commits, +522/-6230 including tests). Full gate green after each batch. Sync now holds two cases with a warning instead of adopting: a recurring VTODO, and a one-off that became recurring on the phone (both tests fail before the guards; before, the second silently unscheduled the Action). Kept: the store-history skip in adoption, since without it a locally deleted Habit came back (test a_habit_deleted_here_is_not_taken_back_in_from_its_calendar_series). Every plan subcommand and the import verb are gone; export plans lives in cli/export.rs. Checked on a copy of srr: adopt, idle, apply habits made 2 occurrences, idle. Follow-ups filed: =retire-occurrence-key-fields, =hold-rejected-recurring."
       }
+    ],
+    "01a27390-d8cc-7c20-a9a3-56bd0fe2b126": [
+      {
+        "at": "2026-12-14T18:43:42Z",
+        "by": "agent:claude",
+        "text": "Darrion 2026-12-14: accepting creates the first occurrence at once (\"easier to just do that movement on acceptance so theres no chance of it getting forgotten after approval\"). Spec first (picker): specifications process.md amended in a local commit; Darrion releases it, then Core materializes the first occurrence at accept, also for a future slot."
+      },
+      {
+        "at": "2026-12-14T19:02:14Z",
+        "by": "agent:claude",
+        "text": "Done in clearhead-core cb31834: accept stamps the first occurrence in the same write (also for a future slot), dependents point at it, doctor clean, next sync idle, apply habits does not duplicate it. Hand-checked with a 2027-01-05 one-off. Core's declared specification version stays until 85b0024 is released."
+      }
     ]
   }
 }
