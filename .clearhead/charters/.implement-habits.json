@@ -126,6 +126,13 @@
         "text": "Done in clearhead-core 33707ca, 0f74d4b, d88b74b, e3c0f87, f09a634: proposals both ways with effects, deferral (exit 2), --accept/--revert (alias or id)/--accept-all, and a terminal prompt. Accepting recurring -> one-off completes the Habit ([x], Decision 56: converted, not abandoned). Hand-checked both directions on a scratch workspace: proposal, accept, idle sync, apply habits, dependent unblocked when the first occurrence completed. Also fixed on the way: calendar write-back starred every line with *charter (58cf0fe, present since at least 2026-10-14). Follow-ups: =kind-change-dangling-window (decision), =kind-change-limits, =occurrence-alias-copies."
       }
     ],
+    "01a176a3-0db5-77a0-a07b-b6341c0de6b8": [
+      {
+        "at": "2026-12-15T05:37:00Z",
+        "by": "agent:claude",
+        "text": "Landed as clearhead-core b4c7024: generic tests, an untracked UID is new whatever else changed that sync."
+      }
+    ],
     "01a176a3-0dc4-7ed3-b0d0-44744df781c0": [
       {
         "at": "2026-12-14T05:59:17Z",
@@ -211,6 +218,13 @@
         "at": "2026-12-14T19:02:14Z",
         "by": "agent:claude",
         "text": "Done in clearhead-core cb31834: accept stamps the first occurrence in the same write (also for a future slot), dependents point at it, doctor clean, next sync idle, apply habits does not duplicate it. Hand-checked with a 2027-01-05 one-off. Core's declared specification version stays until 85b0024 is released."
+      }
+    ],
+    "01a27823-001b-7820-aeb4-b74cf368f6ad": [
+      {
+        "at": "2026-12-15T05:37:00Z",
+        "by": "agent:claude",
+        "text": "Landed as clearhead-core 7311ce9; bases are cleared, so a reopened Habit publishes again."
       }
     ]
   }
