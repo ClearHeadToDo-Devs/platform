@@ -1,9 +1,11 @@
 ---
 title: Calendar UID replacements and splits
-description: What sync should treat as a replaced or split event, and what linking one does. Context for =core-habit-links.
+description: What sync should treat as a replaced or split event, and what linking one does. Decided 2026-12-15 as Decision 73.
 ---
 
 # Calendar UID replacements and splits
+
+**Outcome (2026-12-15).** Neither A nor B: sync follows RFC 5545, so a new UID is a new event, and the hold and link are withdrawn ([Decision 73](../DECISIONS.md#decision-73-a-new-uid-is-a-new-event)). Question 2 falls away with the link.
 
 **What it is.** Some phone clients give an event a new UID when you edit it. On 2026-10-16, Google Calendar through DAVx5 did it twice:
 

@@ -12,6 +12,39 @@ This document records decisions that bind more than one repository: the specific
 
 ---
 
+## Decision 73: A New UID Is a New Event
+
+Decided by Darrion on 2026-12-15, amending Decision 57, on the questions in
+[the UID replacement proposal](history/uid-replacement-proposal.md). Some phone clients give an event a new UID when it
+is edited: DAVx5 on "does not repeat" and on a "this and following" split. Decision 57 held a suspected replacement
+until the user linked it, but telling a suspect from a new event means modelling one client's habits, and the hold
+puts a step in front of sync for an edge case. "sticking to the spec is important and we have to deal with the issues
+outside of that core."
+
+- **The UID is the event's identity, as RFC 5545 says.** An event whose UID ClearHead does not track is new and is
+  taken in by the rule for its kind (Decision 64), whatever else was deleted or cut short in the same sync. Sync holds
+  nothing and links nothing.
+- **What the client did is what sync sees.** "Does not repeat" through DAVx5 is a series deleted and a one-off created;
+  a split is a series given `UNTIL` and a new series. Each part syncs on its own.
+- **Native identity does not cross a UID replacement.** Decision 57's confirmed link, the hold, and doctor's report of
+  held relationships are withdrawn. A duplicate is visible and is cancelled by hand.
+
+**Consequence:** sync needs no replacement detection; `=core-habit-links` shrinks to tests that pin both DAVx5 cases
+as new events. `process.md` (Kind changes and identity) changes to match.
+
+**Left open:** what deleting a Habit's series on the calendar means (sync re-creates it today, undoing the phone);
+whether a check reports possible duplicates, and where: doctor's rules are integrity, and a possible duplicate is not
+an integrity fault.
+
+**Alternatives rejected:** holding a new event only when a tracked one was deleted or cut short in the same sync
+(built around one client, and misses a replacement spread over two syncs); holding every new event until linked or
+taken in (a step before every phone-made event reaches ClearHead, reversing Decision 64's adoption).
+
+**Trade-off accepted:** after a UID replacement the work's history is split across two entities, the old one keeping
+its occurrences, and a duplicate exists until it is cancelled.
+
+---
+
 ## Decision 72: XDG Variables Apply on Every OS, Else the OS Default
 
 Decided by Darrion on 2026-12-15, after archive-on-save failed on every save on Windows. `configuration.md` required
@@ -287,7 +320,7 @@ Decided 2026-10-24 and 2026-10-25 by the human, amending Decision 56. Decision 5
 - **A Habit's own state is the whole Habit.** `[ ]` is active; `[x]` means it is completed in total, and no further occurrences are made.
 - **The calendar is a projection, editable both ways.** The `plans/` vdir is generated: each Habit as a recurring `VEVENT`, each one-off `@` block as before (Decision 51). A calendar edit comes back through the same field-wise three-way merge as one-off blocks (Decision 55): a series edit (time or rule) to the Habit's line, and a single-occurrence edit (a `RECURRENCE-ID` override) to that occurrence's Action, as `ics_schedule_spec.md` already specifies for occurrences. Sharing a calendar with other people needs nothing new here: the vdir is the complete integration boundary, so who else edits a collection is the transport's configuration (vdirsyncer, CalDAV), not ClearHead's.
 - **What the actions syntax cannot hold goes in a sidecar.** `RDATE`, `EXDATE`, a time value's frame (`TZID`, floating, all-day) and a single-occurrence override whose Action does not exist yet are kept in the Habit's sidecar, as an Action's sidecar keeps its Plan link, or in the charter's sidecar, so regenerating the projection loses nothing.
-- **A calendar kind change still goes through Decision 56's proposal.** Darrion decided on 2026-10-25 that accepting one-off → recurring keeps the Action's native UUID as the Habit's id where the relationship can be established, just as a text move does; this amends Decision 56's deletion of the old Action in favor of retaining its identity as the Habit. The old Action does not remain alongside the Habit, and the first occurrence gets its own derived id, not the old Action's id. Native identity is not the transport's UID (`ics_schedule_spec.md`, One-off Plans): a server or client may replace that UID. The 2026-10-16 charter log records DAVx5 doing so on 'does not repeat' and a 'this and following' split. Darrion decided on 2026-10-25: 'confirm the link myself, ambiguous ones wait'. After a UID replacement, native identity is retained only through a link the user explicitly confirms, never through automatic matching. Sync presents the link for confirmation at arrival; an ambiguous relationship stays unresolved and is asked about again on the next sync, as with Decision 56's defer. Darrion further decided on 2026-10-25: 'sure lets hold because yea mistakes are expensive'. An event that looks like a UID replacement but has no plausible candidate is held until the user supplies a link by hand; sync does not create a new entity for it. Doctor reports relationships still held, and its `--fix` invokes the same explicit link operation as sync rather than merging native identities. Accepting recurring → one-off ends the Habit, and the newest open occurrence keeps its id and becomes the one-off Action; any older open occurrences stay open, to be completed or cancelled by hand.
+- **A calendar kind change still goes through Decision 56's proposal.** Darrion decided on 2026-10-25 that accepting one-off → recurring keeps the Action's native UUID as the Habit's id where the relationship can be established, just as a text move does; this amends Decision 56's deletion of the old Action in favor of retaining its identity as the Habit. The old Action does not remain alongside the Habit, and the first occurrence gets its own derived id, not the old Action's id. Native identity is not the transport's UID (`ics_schedule_spec.md`, One-off Plans): a server or client may replace that UID. The 2026-10-16 charter log records DAVx5 doing so on 'does not repeat' and a 'this and following' split. Darrion decided on 2026-10-25: 'confirm the link myself, ambiguous ones wait'. After a UID replacement, native identity is retained only through a link the user explicitly confirms, never through automatic matching. Sync presents the link for confirmation at arrival; an ambiguous relationship stays unresolved and is asked about again on the next sync, as with Decision 56's defer. Darrion further decided on 2026-10-25: 'sure lets hold because yea mistakes are expensive'. An event that looks like a UID replacement but has no plausible candidate is held until the user supplies a link by hand; sync does not create a new entity for it. Doctor reports relationships still held, and its `--fix` invokes the same explicit link operation as sync rather than merging native identities. [Decision 73](#decision-73-a-new-uid-is-a-new-event) withdrew this hold and link on 2026-12-15: a new UID is a new event. Accepting recurring → one-off ends the Habit, and the newest open occurrence keeps its id and becomes the one-off Action; any older open occurrences stay open, to be completed or cancelled by hand.
 - **A kind change made in text is a move:** a one-off becomes a Habit by moving its line into the habits file and adding `R:`, and stops being one the same way. Darrion clarified on 2026-10-25 that the moved line keeps its UUID: the retained identity lets ClearHead recognize that the existing event became recurring. The old Action does not remain alongside the Habit, and occurrences still get their own derived ids; this is not adopting the old Action as an occurrence.
 - **Order, per Decision 54:** the grammar (`R:` in tree-sitter-actions) and the specification (`action_file_format.md`, `ics_schedule_spec.md`, `workspace.md` for the new file and its readers, `ontology.md` for the Habit's state and id, `linting.md` for `R:` in each kind of file and a Habit with both a template line and children, `process.md`) release first; Core then moves Habits from the vdir to the file, and every reader that finds `*.actions` files (Core's assembly, the nvim plugin) learns the suffix in the same cycle. Habits, the calendar, sync and templates all meet here, so it lands in small reviewed steps. The migration is a clean break: the project has no users beyond its authors, so existing vdir Habits are rewritten into habits files once and their event-derived occurrence ids are not carried over. `spec-habits` and `core-habit` are re-scoped to this decision.
 
