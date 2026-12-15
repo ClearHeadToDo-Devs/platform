@@ -12,6 +12,23 @@ This document records decisions that bind more than one repository: the specific
 
 ---
 
+## Decision 72: XDG Variables Apply on Every OS, Else the OS Default
+
+Decided by Darrion on 2026-12-15, after archive-on-save failed on every save on Windows. `configuration.md` required
+the Linux XDG defaults on every system and `workspace.md` said `%APPDATA%` on Windows; the CLI followed one page and
+the Neovim plugin the other, so they looked for the user workspace in different folders. "my instinct is to respec the
+xdg variables but without it yes we can default to the os default." A set, absolute `XDG_CONFIG_HOME`,
+`XDG_DATA_HOME` or `XDG_STATE_HOME` is used on every system; unset, each system's own default applies (Linux
+`~/.config` and `~/.local`, macOS `~/Library/Application Support`, Windows `%APPDATA%` and `%LOCALAPPDATA%`).
+
+**Consequence:** every client resolves these the same way, so the CLI, the language server and editor plugins agree.
+On macOS and Windows, config and data share one folder; their file names do not collide.
+
+**Alternatives rejected:** the Linux defaults on every system (unexpected on Windows and macOS, and the CLI's `dirs`
+crate already used the system folders); system folders that ignore a set XDG variable (a user who sets one means it).
+
+---
+
 ## Decision 71: Process Lives at the Reporting Level
 
 Decided by Darrion on 2026-12-08, in conversation with the facilitator, while specifying `doctor`. The ontology says
