@@ -226,6 +226,13 @@
         "by": "agent:claude",
         "text": "Landed as clearhead-core 7311ce9; bases are cleared, so a reopened Habit publishes again."
       }
+    ],
+    "01a27823-0043-75f0-871e-54224bd3023b": [
+      {
+        "at": "2026-12-15T06:04:27Z",
+        "by": "agent:claude",
+        "text": "Landed as clearhead-core b0d9a9b; now comes from the host through WorkspaceAssemblyInput (Darrion chose option A, 2026-12-15). Core declares v0.11.0 from 5cd70e7."
+      }
     ]
   }
 }
