@@ -28,12 +28,19 @@ outside of that core."
   a split is a series given `UNTIL` and a new series. Each part syncs on its own.
 - **Native identity does not cross a UID replacement.** Decision 57's confirmed link, the hold, and doctor's report of
   held relationships are withdrawn. A duplicate is visible and is cancelled by hand.
+- **A series deleted on the calendar completes its Habit.** The user meant it, so sync marks the Habit `[x]` with that
+  day's `%` and asks nothing; it is archived like any closed line, and its open occurrences stay open. A closed
+  Habit's deleted event stays deleted. "lets assume the tools are working and if something is gone that was the
+  intention of the user"; "we dont literally remove it from the file like a caveman we consider that a graceful
+  closure."
+- **A series that runs out leaves its Habit open.** When an open Habit's rule has no slot left (`UNTIL` passed or
+  `COUNT` spent), lint W019 says so, and the user completes the Habit or extends the end.
 
 **Consequence:** sync needs no replacement detection; `=core-habit-links` shrinks to tests that pin both DAVx5 cases
-as new events. `process.md` (Kind changes and identity) changes to match.
+as new events. `process.md` (Kind changes and identity, Habits) and `linting.md` (W019) change to match; the
+deletion rule and W019 are `=deleted-series-completes` and `=ended-series-lint`.
 
-**Left open:** what deleting a Habit's series on the calendar means (sync re-creates it today, undoing the phone);
-whether a check reports possible duplicates, and where: doctor's rules are integrity, and a possible duplicate is not
+**Left open:** whether a check reports possible duplicates, and where: doctor's rules are integrity, and a possible duplicate is not
 an integrity fault.
 
 **Alternatives rejected:** holding a new event only when a tracked one was deleted or cut short in the same sync
@@ -41,7 +48,8 @@ an integrity fault.
 taken in (a step before every phone-made event reaches ClearHead, reversing Decision 64's adoption).
 
 **Trade-off accepted:** after a UID replacement the work's history is split across two entities, the old one keeping
-its occurrences, and a duplicate exists until it is cancelled.
+its occurrences, and a duplicate exists until it is cancelled. A series deleted by mistake completes its Habit, and
+reopening it is a hand step.
 
 ---
 
