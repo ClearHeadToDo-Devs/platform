@@ -6,9 +6,44 @@ status: stable
 generated: { by: human:Darrion, at: 2025-11-01 }
 ---
 
-**Last Updated:** December 8th 2026 **Status:** Living Document
+**Last Updated:** December 16th 2026 **Status:** Living Document
 
 This document records decisions that bind more than one repository: the specification, repository topology, and shared tooling. A decision only one repository must honor lives in that repository's `docs/DECISIONS.md` (see [Where knowledge lives](CONTRIBUTING.md#where-knowledge-lives)). Some older entries below predate that split. Each decision includes context, rationale, alternatives considered, and trade-offs.
+
+---
+
+## Decision 74: A Charter's Calendar Collection Is Named by Its Id
+
+Decided by Darrion on 2026-12-16, changing the collection path in `workspace.md` (Plans). `clearhead rename charter`
+(0.9.0) moves a charter's collection, because its path came from the charter's anchor. To a sync tool a moved collection
+is a new calendar beside an emptied one, and ClearHead must not drive the transport to repair that (Decision 31). "its
+an overall better format for exactly this reason better to have actual data and it makes the work more consistent and
+simple"
+
+- **The collection is `plans/<id>/`**, the charter's declared UUID in canonical lowercase form. A rename, a move or a
+  new parent never moves it. The root is no exception: `next` stops being a collection name.
+- **A charter without a declared `id` owns no collection.** A folder name persists identity, and an ephemeral identity
+  is never persisted (`workspace.md` Concept Identity). Sync leaves that charter's Plans out with a warning; doctor
+  already reports the missing `id`.
+- **The name travels as metadata.** ClearHead writes each collection's `displayname` file, the vdir convention, with the
+  charter's alias and keeps it current. A transport that syncs metadata (vdirsyncer `metasync` with
+  `metadata = ["displayname"]`) shows the alias as the calendar's name; one that does not shows the id.
+- **No migration code.** A collection at its old path is unowned, which doctor already reports as an error. As in
+  Decision 31, existing files are fixed by hand before 1.0. On 2026-12-16 one collection existed across our workspaces
+  (SRR's `plans/next`, one event, not synced).
+
+**Measured** (2026-12-16, Radicale 3 and vdirsyncer 0.21, scratch): without metasync the server names the calendar
+`test/<uuid>`; with metasync it reads the alias, and after the alias changes, the next metasync renames it in place, with
+no new collection.
+
+**Consequence:** rename stops moving collections and loses that code; the cookbook makes metasync part of the setup;
+`=rename-collection-transport` closes.
+
+**Alternatives rejected:** ClearHead running vdirsyncer or the server on rename (crosses Decision 31's boundary, and the
+cookbook forbids automating `--force-delete`); keeping anchor paths and documenting the transport steps (a known gap on
+every rename).
+
+**Trade-off accepted:** `plans/` lists ids, not names, and a transport without metadata sync shows ids on the phone.
 
 ---
 

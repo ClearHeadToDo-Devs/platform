@@ -124,12 +124,14 @@ class Scenario:
             )
         return status, header_file.read_text(), body_file.read_bytes()
 
+    def render(self, name, **values):
+        template = Template((HERE / f"{name}.conf.in").read_text())
+        (self.root / f"{name}.conf").write_text(template.substitute(
+            ROOT=str(self.root), PORT=str(self.port), **values,
+        ))
+
     def setup(self):
-        for name in ("radicale", "vdirsyncer"):
-            template = Template((HERE / f"{name}.conf.in").read_text())
-            (self.root / f"{name}.conf").write_text(template.substitute(
-                ROOT=str(self.root), PORT=str(self.port),
-            ))
+        self.render("radicale")
         (self.root / "users").write_text("e2e:throwaway-local-only\n")
         (self.root / "users").chmod(0o600)
         self.log = (self.root / "radicale.log").open("wb")
@@ -156,7 +158,13 @@ class Scenario:
                   headers=("Content-Type: application/xml",), statuses=(201,))
         self.cli("init", "--user", "--name", "calendar-e2e")
         self.cli("add", "charter", "Rehearsal", "--alias", "rehearsal")
-        (self.data / "plans/rehearsal").mkdir(parents=True, exist_ok=True)
+        # A charter's collection is named by the id its document declares.
+        document = (self.data / "charters/rehearsal.md").read_text()
+        charter_id = next(line.removeprefix("id: ").strip()
+                          for line in document.splitlines() if line.startswith("id: "))
+        self.collection_dir = self.data / "plans" / charter_id
+        self.collection_dir.mkdir(parents=True, exist_ok=True)
+        self.render("vdirsyncer", COLLECTION=charter_id)
         self.command(["vdirsyncer", "--config", str(self.root / "vdirsyncer.conf"),
                       "discover", "clearhead"])
 
@@ -373,7 +381,7 @@ def empty_or_moved_vdir_deletes_nothing(s):
             # it before each empty probe, retaining vdirsyncer's status database.
             if plans.exists():
                 shutil.rmtree(plans)
-            (plans / "rehearsal").mkdir(parents=True)
+            s.collection_dir.mkdir(parents=True)
         before = s.resources()
         local_before = workspace_snapshot(s.data)
         if state in ("direct-empty", "force-empty"):

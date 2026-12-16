@@ -4,7 +4,10 @@ status_path = "$ROOT/vdirsyncer-status/"
 [pair clearhead]
 a = "clearhead_local"
 b = "clearhead_radicale"
-collections = ["rehearsal"]
+# The local collection is named by the rehearsal charter's id (Decision 74);
+# the remote one keeps a readable path. metasync carries the displayname.
+collections = [["rehearsal", "$COLLECTION", "rehearsal"]]
+metadata = ["displayname"]
 
 [storage clearhead_local]
 type = "filesystem"

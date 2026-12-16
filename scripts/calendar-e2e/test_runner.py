@@ -105,7 +105,8 @@ class RunnerTests(unittest.TestCase):
         scenario = Mock()
         scenario.root = Path(directory)
         scenario.data = Path(directory) / "data"
-        (scenario.data / "plans/rehearsal").mkdir(parents=True)
+        scenario.collection_dir = scenario.data / "plans/rehearsal"
+        scenario.collection_dir.mkdir(parents=True)
         scenario.add_action.return_value = "one"
         scenario.actions.return_value = [
             {"id": "one", "scheduledDateTime": runner.BLOCK},
