@@ -426,8 +426,8 @@ CHECKS = [
     ("01_one_off_stays_one_action_after_three_cycles", one_off_stays_one_action, False),
     ("02_habit_becomes_one_recurring_series", habit_becomes_one_series, True),
     ("03a_caldav_move_lands_on_action", caldav_move_lands_on_action, False),
-    ("03b_caldav_retitle_lands_on_action", caldav_retitle_lands_on_action, True),
-    ("04_caldav_series_edit_lands_on_habit", caldav_series_edit_lands_on_habit, True),
+    ("03b_caldav_retitle_lands_on_action", caldav_retitle_lands_on_action, False),
+    ("04_caldav_series_edit_lands_on_habit", caldav_series_edit_lands_on_habit, False),
     ("05_same_field_conflict_is_held_with_exit_2", same_field_conflict_exits_2, False),
     ("06_empty_or_moved_vdir_deletes_nothing", empty_or_moved_vdir_deletes_nothing, False),
 ]

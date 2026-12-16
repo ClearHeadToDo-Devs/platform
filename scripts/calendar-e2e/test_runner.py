@@ -66,7 +66,7 @@ class RunnerTests(unittest.TestCase):
         move, move_xfail = checks["03a_caldav_move_lands_on_action"]
         retitle, retitle_xfail = checks["03b_caldav_retitle_lands_on_action"]
         self.assertFalse(move_xfail)
-        self.assertTrue(retitle_xfail)
+        self.assertFalse(retitle_xfail)
         for check, edit, action in (
             (move, {"start": runner.START + runner.timedelta(days=1, hours=2)},
              {"id": "one", "name": "One-off rehearsal", "scheduledDateTime": runner.MOVED}),
