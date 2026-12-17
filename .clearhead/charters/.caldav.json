@@ -1,5 +1,5 @@
 {
-  "$schema": "https://clearhead.dev/schemas/v0.10.0/charter_metadata.schema.json",
+  "$schema": "https://clearhead.dev/schemas/v0.12.0/charter_metadata.schema.json",
   "charter": {
     "id": "01a26ece-ee45-7240-9482-ed5e7fbc584f"
   },
@@ -34,6 +34,13 @@
         "at": "2026-12-13T10:27:39Z",
         "by": "agent:claude",
         "text": "Landed in clearhead-core 1dd49d3: one-off VEVENT name and description merge three-way; an event with no base takes the Action value for now (Darrion, 2026-12-13). Gate green; scratch round trip verified. Host scenario 03b not rerun: =rerun-03b-retitle."
+      }
+    ],
+    "01a26ef1-a34d-7900-9059-db9a2c24e944": [
+      {
+        "at": "2026-12-17T00:48:56Z",
+        "by": "agent:claude",
+        "text": "2026-12-16: reran against ClearHead 0.10.0; 03b and 04 pass, XFAIL markers dropped in platform 887787b (6 PASS, 1 XFAIL: 02, add habit)."
       }
     ]
   }
