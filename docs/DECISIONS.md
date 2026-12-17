@@ -12,6 +12,26 @@ This document records decisions that bind more than one repository: the specific
 
 ---
 
+## Decision 76: Doctor Reports on Its Own Machine
+
+Decided by Darrion on 2026-12-17, for `=sync-conflicts-in-doctor` (which machine should report a calendar conflict?).
+"the doctor runs locally we arent going to do a network hop but instead we might just run doctor on the tiny server with
+some mechanism to send the results out when necessary"
+
+- **Doctor reads only the machine it runs on.** It neither asks another machine nor carries another machine's findings.
+- **A calendar conflict is reported where the sync that found it runs.** Merge bases are local to that machine, and only
+  they tell a conflict from an edit still waiting to sync. Each sync records the items it left undecided beside its
+  bases, and doctor reports those that still disagree.
+- **Passing a report on belongs to the host.** A scheduler runs `clearhead doctor --json` and sends the findings it cares
+  about; the calendar ones have codes starting `calendar-`. How tiny-server does that is personal-os's to decide.
+
+**Alternative rejected:** a tracked file of open conflicts that git carries to every machine: a new synced format that
+is out of date between cycles.
+
+**Trade-off accepted:** until a host sends reports on, the desktop says nothing about a conflict tiny-server found.
+
+---
+
 ## Decision 75: ClearHead's Calendars Are Its Own
 
 Decided by Darrion on 2026-12-17, answering personal-os `=calendar-new-collection` (should the sync cycle discover a new
