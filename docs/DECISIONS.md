@@ -6,9 +6,39 @@ status: stable
 generated: { by: human:Darrion, at: 2025-11-01 }
 ---
 
-**Last Updated:** December 16th 2026 **Status:** Living Document
+**Last Updated:** December 17th 2026 **Status:** Living Document
 
 This document records decisions that bind more than one repository: the specification, repository topology, and shared tooling. A decision only one repository must honor lives in that repository's `docs/DECISIONS.md` (see [Where knowledge lives](CONTRIBUTING.md#where-knowledge-lives)). Some older entries below predate that split. Each decision includes context, rationale, alternatives considered, and trade-offs.
+
+---
+
+## Decision 75: ClearHead's Calendars Are Its Own
+
+Decided by Darrion on 2026-12-17, answering personal-os `=calendar-new-collection` (should the sync cycle discover a new
+charter's collection itself?). "clearhead calendars are their own thing and we want to avoid people just making a
+charter because they made a calendar". And on discovery: "that i think can be a runbook because again we dont want to
+bake in vdirsyncer work".
+
+- **Only ClearHead's collections sync.** A transport syncs the collections ClearHead created under `plans/` and never
+  pulls a calendar made only on the server down as a new collection; with vdirsyncer, `collections = ["from a"]`.
+  Events added from a phone to a ClearHead calendar still sync. A calendar is not a way to make a charter.
+- **Discovery is a runbook step.** Neither ClearHead nor a host's sync cycle runs `vdirsyncer discover`. When a charter
+  gets its first Plan, an operator discovers its collection and names the new remote calendar once.
+
+**Corrections to Decision 74**, found applying it on tiny-server (2026-12-16): ten alias-named collections existed
+there, not only SRR's; they were moved by hand, as that decision expected. And the first `metasync` after discovery
+creates a calendar stops on a `displayname` conflict, because Radicale reports its path (`user/<id>`) as the name;
+the scratch measurement had not covered a calendar vdirsyncer itself created. Setting the name once on the server
+resolves it, and later metasyncs keep it current.
+
+**Consequence:** the CLI cookbook and personal-os's `vdirsyncer.conf` use `["from a"]`, and personal-os's
+`docs/services-sync.md` carries the new-calendar runbook; `=calendar-new-collection` closes.
+
+**Alternatives rejected:** `["from a", "from b"]` (a server-made calendar arrives as an unowned collection that
+blocks sync); marking ClearHead calendars by a metadata property (vdirsyncer cannot filter on one, so it needs a
+script of ours); discovering in the cycle (vdirsyncer work baked into the host's loop).
+
+**Trade-off accepted:** a new charter's events reach the calendar only after someone runs the runbook.
 
 ---
 
