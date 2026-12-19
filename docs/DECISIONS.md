@@ -23,7 +23,7 @@ standard". And on writing it out: "its the servers zone as the server owns the t
 travelling and it needs to be converted someone can put the tz in there".
 
 - **A time written without a zone means the sync host's zone.** The host is the machine that runs `clearhead sync
-  calendar`, and its zone is the system's (tiny-server: US/Pacific). It applies to one-off Actions and Habits alike.
+  calendar`, and its zone is the system's (tiny-server: America/Los_Angeles). It applies to one-off Actions and Habits alike.
 - **Sync writes that zone to the calendar.** Such a time goes out with the host's TZID, never as a floating time, so
   every device shows the same moment wherever it is.
 - **A zoned time from the calendar is converted into the host's zone.** That includes a `RECURRENCE-ID` naming the
