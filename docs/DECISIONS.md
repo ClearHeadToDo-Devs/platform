@@ -6,9 +6,43 @@ status: stable
 generated: { by: human:Darrion, at: 2025-11-01 }
 ---
 
-**Last Updated:** December 17th 2026 **Status:** Living Document
+**Last Updated:** December 18th 2026 **Status:** Living Document
 
 This document records decisions that bind more than one repository: the specification, repository topology, and shared tooling. A decision only one repository must honor lives in that repository's `docs/DECISIONS.md` (see [Where knowledge lives](CONTRIBUTING.md#where-knowledge-lives)). Some older entries below predate that split. Each decision includes context, rationale, alternatives considered, and trade-offs.
+
+---
+
+## Decision 77: The Sync Host Owns the Time Zone
+
+Decided by Darrion on 2026-12-18, after a live test of Habit sync: the phone moved two occurrences of the floating
+Weekly review and named each by a Los Angeles time, so neither matched its floating slot. "server owns this i think, so
+changes in tz from the server are taken as the definition while the phone, which might be travelling and emitting
+different tzs will be normalized into a single schedule which is set for a specific tz rather than doing something
+funky where we have mixed structures. if the tz needs to change we change the server tz not the phone thats the
+standard". And on writing it out: "its the servers zone as the server owns the timezone designation ... if we ARE
+travelling and it needs to be converted someone can put the tz in there".
+
+- **A time written without a zone means the sync host's zone.** The host is the machine that runs `clearhead sync
+  calendar`, and its zone is the system's (tiny-server: US/Pacific). It applies to one-off Actions and Habits alike.
+- **Sync writes that zone to the calendar.** Such a time goes out with the host's TZID, never as a floating time, so
+  every device shows the same moment wherever it is.
+- **A zoned time from the calendar is converted into the host's zone.** That includes a `RECURRENCE-ID` naming the
+  occurrence an override moves: it picks out the slot at that moment in the host's zone. An override that matches no
+  slot is held and reported, never kept silently.
+- **Another zone is written explicitly.** A time that must stay in a different zone (travel) carries its zone in the
+  text, which waits on `=zone-suffix` (RFC 9557). To move the whole schedule, change the host's zone.
+
+**Consequence:** `ics_schedule_spec.md` changes where it preserves a floating frame and keys a floating slot: a
+workspace time without a zone is no longer floating on the calendar. A series moving from floating to the host's zone
+keeps its materialized occurrences and their ids (history is not rewritten); slots not yet materialized key in the new
+frame. All-day (DATE) times are unchanged.
+
+**Alternative rejected:** matching an override by its clock time in the zone the phone wrote (the facilitator's
+proposal): it keeps the calendar floating, so a travelling phone and the server would hold the schedule in different
+zones.
+
+**Trade-off accepted:** hosts that sync one workspace must share a zone; a phone abroad shows the schedule in the
+host's zone, not local time.
 
 ---
 
