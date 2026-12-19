@@ -1,7 +1,7 @@
 ---
 id: 01a26ece-ee45-7240-9482-ed5e7fbc584f
 alias: caldav
-state: New
+state: Active
 description: Workspace actions and Habit occurrences on the phone's calendar, editable on either side, synced unattended
 predecessors:
   - urn:uuid:01a2111f-fdb3-7daf-bce4-c27585430e4c
