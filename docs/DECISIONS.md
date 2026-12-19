@@ -45,6 +45,15 @@ zones.
 **Trade-off accepted:** hosts that sync one workspace must share a zone; a phone abroad shows the schedule in the
 host's zone, not local time.
 
+**When the host's zone changes** (decided by Darrion on 2026-12-19, "b i think keeps the system in sync best"): a time
+sync wrote in the previous host zone keeps its wall time. Sync recorded the zone it wrote, so a calendar time still in
+that zone is its own write, not a phone edit: it reads as a time without a zone, and is written again in the new host
+zone. The text never changes, 12:00 stays 12:00 in the new zone, and moves waiting for their occurrence keep matching.
+This covers renaming the zone (tiny-server's `US/Pacific` to `America/Los_Angeles`) and moving the server alike.
+Found rehearsing that rename on a copy of the tiny-server hub: the series read as a phone edit in another zone, so it
+conflicted on every run, and a waiting move was dropped as naming no occurrence. Rejected: treating a zone and its
+tzdata aliases as one (covers a rename only), and keeping the old zone name.
+
 ---
 
 ## Decision 76: Doctor Reports on Its Own Machine
