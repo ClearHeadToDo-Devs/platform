@@ -12,7 +12,7 @@ Calendar sync is its own feature, related to Habits and waiting on them (its pre
 
 ## Done when
 
-1. Every workspace's planned actions and Habit occurrences appear on the phone's calendar.
+1. The home workspace's planned actions and Habit occurrences appear on the phone's calendar. Darrion, 2026-12-19: only the home workspace for now, since no project has dated work yet; syncing other workspaces is `=workspace-calendars`, needed once ClearHead is used at work.
 2. An edit on either side (moving or retitling an event on the phone, editing the action) lands on the other at the next sync, with no hand steps.
 3. Sync runs unattended, and when it cannot decide (a conflict), `doctor` says so with the command that resolves it.
 
