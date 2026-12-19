@@ -33,9 +33,10 @@ travelling and it needs to be converted someone can put the tz in there".
   text, which waits on `=zone-suffix` (RFC 9557). To move the whole schedule, change the host's zone.
 
 **Consequence:** `ics_schedule_spec.md` changes where it preserves a floating frame and keys a floating slot: a
-workspace time without a zone is no longer floating on the calendar. A series moving from floating to the host's zone
-keeps its materialized occurrences and their ids (history is not rewritten); slots not yet materialized key in the new
-frame. All-day (DATE) times are unchanged.
+workspace time without a zone is no longer floating on the calendar. A Habit written without a zone keeps its floating
+slot keys whether the calendar holds it floating or in the host's zone, so its occurrence ids never change (corrected
+2026-12-18 while building it: no re-keying is needed). A host whose zone has no IANA name writes such a time floating.
+All-day (DATE) times are unchanged.
 
 **Alternative rejected:** matching an override by its clock time in the zone the phone wrote (the facilitator's
 proposal): it keeps the calendar floating, so a travelling phone and the server would hold the schedule in different
