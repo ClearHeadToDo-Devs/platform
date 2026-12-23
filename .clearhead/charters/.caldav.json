@@ -1,5 +1,5 @@
 {
-  "$schema": "https://clearhead.dev/schemas/v0.15.0/charter_metadata.schema.json",
+  "$schema": "https://clearhead.dev/schemas/v0.16.0/charter_metadata.schema.json",
   "charter": {
     "id": "01a26ece-ee45-7240-9482-ed5e7fbc584f"
   },
@@ -69,6 +69,11 @@
         "at": "2026-12-23T23:09:27Z",
         "by": "agent:facilitator",
         "text": "Description until 2026-12-23, kept word for word: Found 2026-12-19 walking the calendar tutorial on 0.14.0: one bare-LF line in a CRLF event file (SUMMARY) swallowed the UID line, sync read the event as gone and unscheduled the linked Action (pull calendar → action unscheduled); the name conflict that should have been reported was lost. The empty-vdir guard only catches the case where every file is gone. Spec first: like a quarantined .actions file (workspace.md), absence from the read is not proof of deletion: hold the resource and its links, report it in doctor, and change nothing on either side. Then Core, test first. Progress 2026-12-19: spec bd262f3 (ics_schedule_spec.md, process.md; unreleased), Core 1d67a21: a file that does not parse, holds no event, or has an event without UID, SUMMARY or DTSTART is held, reported and exits 2, and nothing is read as deleted meanwhile. Doctor reports a held file as held-calendar-file, an Error under Readable (spec 5c37707, Core 111546f). Left: release, with the tutorial."
+      },
+      {
+        "at": "2026-12-23T23:21:13Z",
+        "by": "agent:facilitator",
+        "text": "Released in ClearHead 0.15.0 (specification v0.16.0), with the calendar tutorial. Installed on devbox; tiny-server still runs its image's version."
       }
     ],
     "01a28fc6-6481-71e9-ad4f-e924f0bb7aa2": [

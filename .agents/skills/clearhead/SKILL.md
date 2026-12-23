@@ -36,7 +36,7 @@ The verbs you'll use most, all of which escape, stamp ids and keep the sidecars 
 ### Keep actions readable
 
 A description says what to do, in a sentence or two of why and what done means. When that changes, rewrite it; never add to
-the end of it (don't use `--append-description`).
+the end of it.
 
 **The date test: if you are writing a date into a description, it is a note.** So is a commit, a run id, or "found",
 "done" or "Darrion said". Jot it instead: `clearhead jot <alias> "…"` stamps the time and the writer for you. This holds
