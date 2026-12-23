@@ -94,8 +94,8 @@ attempt. Every session ends in exactly one of:
 - **Done:** gate green, work committed, `clearhead complete action <id>`.
   This closes that action only; its children stay open unless you pass `--cascade`.
 - **Needs a decision:** `clearhead update action <id> --state blocked`, with
-  `NEEDS DECISION: <question>` as the first line of its description, then the
-  analysis and options, and the `human` context added (`--context` replaces
+  `NEEDS DECISION: <question>` as the first line of its description, the
+  analysis and options in a note (`clearhead jot`), and the `human` context added (`--context` replaces
   the whole set, so repeat any contexts the action already has); commit it. Do this the moment you reach the decision
   point, before exploring further: a spend cap can end the session at any time,
   and an unrecorded finding is lost.
@@ -105,8 +105,9 @@ attempt. Every session ends in exactly one of:
 Never weaken or delete a test, bypass the gate, or mark an action complete to
 make an outcome look finished.
 
-The **action description** holds the full analysis: what was found, decided and
-changed, with commits. Do not restate it elsewhere.
+What was found, tried and changed goes in **notes on the action**, one distilled
+line each: `clearhead jot <id> "…"`. Do not restate it elsewhere. The description
+stays what the work is; never add findings, dates or commits to it.
 
 ## Fix run
 
