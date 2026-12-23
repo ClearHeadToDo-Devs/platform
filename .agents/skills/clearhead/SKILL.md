@@ -35,7 +35,27 @@ The verbs you'll use most, all of which escape, stamp ids and keep the sidecars 
 
 ### Keep actions readable
 
-An action says what to do next: its name, plus a sentence or two of why and what done means. History goes in notes: decisions, what landed, handoff notes, one distilled line each with `clearhead jot`. An action's own history goes on that action (`clearhead jot <action id> "…"`); what concerns the whole charter goes on the charter. When an action's description grows past a few lines, look at what it has become: history (what happened) moves into notes, one distilled line each, and the description goes back to the next step; a brief or plan (what to do, in many steps) means the action is really a subcharter (see Right-size the work). Sign agent notes with `--by agent:<role>` or `CLEARHEAD_NAME`. (2026-11-11, Darrion: "these actions are unreadable ... you're basically using this as a full export".)
+A description says what to do, in a sentence or two of why and what done means. When that changes, rewrite it; never add to
+the end of it (don't use `--append-description`).
+
+**The date test: if you are writing a date into a description, it is a note.** So is a commit, a run id, or "found",
+"done" or "Darrion said". Jot it instead: `clearhead jot <alias> "…"` stamps the time and the writer for you. This holds
+when you create an action too: describe the work, then jot where it came from.
+
+| You have | It goes in |
+| --- | --- |
+| what to do, why, what done means | the description, rewritten to stay true |
+| what happened, what you found or tried, who said it | a note on that action, one distilled line each |
+| something about the whole charter | a note on the charter |
+| a choice that outlives the work | `DECISIONS.md`, linked from the action |
+| a brief, or many steps | a subcharter (see Right-size the work) |
+
+If a description you pick up already holds history, move it to notes (`jot --at <date>` keeps its time) and leave the
+next step. A start or deadline is not history: use the action's own date fields. Sign agent notes with `--by agent:<role>`
+or `CLEARHEAD_NAME`.
+
+(2026-11-11, Darrion: "these actions are unreadable ... you're basically using this as a full export". 2026-12-23: the
+principle alone hadn't worked, with a date in 170 of the 268 descriptions created since. The date test is Darrion's.)
 
 ### Right-size the work
 
