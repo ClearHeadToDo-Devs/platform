@@ -1,6 +1,15 @@
 {
-  "$schema": "https://clearhead.dev/schemas/v0.10.0/charter_metadata.schema.json",
+  "$schema": "https://clearhead.dev/schemas/v0.15.0/charter_metadata.schema.json",
   "charter": {
     "id": "01a253c0-ee26-74f1-bca6-07d56a7ae8ab"
+  },
+  "notes": {
+    "01a259d5-ca16-78a1-8398-57af7c2d9629": [
+      {
+        "at": "2026-12-23T23:09:32Z",
+        "by": "agent:facilitator",
+        "text": "Description until 2026-12-23, kept word for word: Darrion, 2026-12-09: W014 leaves the tool. A custom hook outside the tool is allowed if wanted; custom linting inside ClearHead is out of scope. Facilitator's call: no hook. Measured 2026-12-09 over 271 .actions files: W014 fires 6 times, all in platform (implement-habits.actions 29, next.actions 39-40, next.completed.actions 73, 121-122), warnings left standing, so it was being ignored even where the convention applies. W014 enforced our convention that decisions live in a repo's DECISIONS.md, which ClearHead knows nothing about (specified 2026-09-22, specifications 97167d3; Core lint.rs check_decision_heading). Steps: retire W014 in linting.md with a changelog entry (approved by Darrion here), then remove the check and its test from Core and move the pins."
+      }
+    ]
   }
 }

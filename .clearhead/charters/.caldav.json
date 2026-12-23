@@ -1,5 +1,5 @@
 {
-  "$schema": "https://clearhead.dev/schemas/v0.12.0/charter_metadata.schema.json",
+  "$schema": "https://clearhead.dev/schemas/v0.15.0/charter_metadata.schema.json",
   "charter": {
     "id": "01a26ece-ee45-7240-9482-ed5e7fbc584f"
   },
@@ -41,6 +41,62 @@
         "at": "2026-12-17T00:48:56Z",
         "by": "agent:claude",
         "text": "2026-12-16: reran against ClearHead 0.10.0; 03b and 04 pass, XFAIL markers dropped in platform 887787b (6 PASS, 1 XFAIL: 02, add habit)."
+      }
+    ],
+    "01a27cf7-fda4-7221-8630-336412052887": [
+      {
+        "at": "2026-12-23T23:09:26Z",
+        "by": "agent:facilitator",
+        "text": "Description until 2026-12-23, kept word for word: Darrion and agent:claude, 2026-12-16: a TZID event from the calendar cannot keep its zone, because the actions syntax has no zone names; today it comes in as local floating time (ics.rs written_block). Extend the grammar rather than the sidecar: RFC 9557 adds [Area/City] to an RFC 3339 time. Open for the Decision: offset plus zone (strict RFC 9557) or zone alone (Temporal accepts it; avoids an offset going stale when zone rules change). Then Habits may move their sidecar frame into the text too (Decision 57). Order per Decision 54: Decision, spec (action_file_format.md, ics_schedule_spec.md), tree-sitter-actions, Core Bound and sync."
+      }
+    ],
+    "01a27cf7-fdde-7302-b9d1-d1ddac169333": [
+      {
+        "at": "2026-12-23T23:09:26Z",
+        "by": "agent:facilitator",
+        "text": "Description until 2026-12-23, kept word for word: Split from =one-off-utc-pull, 2026-12-16: a VTODO whose start is a date gets its end as DURATION:PT86400S (set_todo_end in ics.rs); RFC 5545 3.8.2.5 asks for a dur-day or dur-week value with a DATE start (P1D). Test first."
+      }
+    ],
+    "01a28fbc-09ed-7602-9b64-4caaaa8a94e4": [
+      {
+        "at": "2026-12-23T23:09:27Z",
+        "by": "agent:facilitator",
+        "text": "Description until 2026-12-23, kept word for word: Darrion, 2026-12-19: caldav's clause 1 covers only the home workspace for now, because no project has dated work yet; this is needed once ClearHead is used at work. Today tiny-server syncs one data root (/srv/storage/clearhead). Open: whether a project workspace's plans/ syncs from the machine that holds it or through a server hub like tiny-server's, and whether a work calendar lives on another server. Collections are named by charter UUID (Decision 74), so collections from several workspaces cannot collide on one account."
+      }
+    ],
+    "01a28fc6-6454-76f6-836e-dc0eb2a9d0c0": [
+      {
+        "at": "2026-12-23T23:09:27Z",
+        "by": "agent:facilitator",
+        "text": "Description until 2026-12-23, kept word for word: Found 2026-12-19 walking the calendar tutorial on 0.14.0: one bare-LF line in a CRLF event file (SUMMARY) swallowed the UID line, sync read the event as gone and unscheduled the linked Action (pull calendar → action unscheduled); the name conflict that should have been reported was lost. The empty-vdir guard only catches the case where every file is gone. Spec first: like a quarantined .actions file (workspace.md), absence from the read is not proof of deletion: hold the resource and its links, report it in doctor, and change nothing on either side. Then Core, test first. Progress 2026-12-19: spec bd262f3 (ics_schedule_spec.md, process.md; unreleased), Core 1d67a21: a file that does not parse, holds no event, or has an event without UID, SUMMARY or DTSTART is held, reported and exits 2, and nothing is read as deleted meanwhile. Doctor reports a held file as held-calendar-file, an Error under Readable (spec 5c37707, Core 111546f). Left: release, with the tutorial."
+      }
+    ],
+    "01a28fc6-6481-71e9-ad4f-e924f0bb7aa2": [
+      {
+        "at": "2026-12-23T23:09:27Z",
+        "by": "agent:facilitator",
+        "text": "Description until 2026-12-23, kept word for word: Found 2026-12-19 in the tutorial: sync calendar --conflict calendar --action dentist says no unresolved calendar conflict matches dentist while that Action has one; only #<uuid or prefix> and urn:uuid work. Accept an alias like every other reference, and when the reference resolves but has no conflict, say so. Progress 2026-12-19: Core 30437c1 resolves an Action's or Habit's alias to its urn:uuid before matching conflicts (tests in plans.rs and habit_calendar_roundtrip.rs); the tutorial's --action dentist step runs. Left: an alias whose item has no conflict is refused naming its urn:uuid, not the alias typed."
+      }
+    ],
+    "01a28fc6-64a9-77f0-8293-f2db1ebd46ba": [
+      {
+        "at": "2026-12-23T23:09:28Z",
+        "by": "agent:facilitator",
+        "text": "Description until 2026-12-23, kept word for word: Found 2026-12-19: an event whose DTSTART moved past its DTEND was pulled as @2026-12-22T10:00/2026-12-22T09:30, and doctor stayed clean. RFC 5545 3.6.1 asks DTEND later than DTSTART. Hold it as a conflict or report it, never write an inverted block; and lint an inverted @ block in any file."
+      }
+    ],
+    "01a28fc6-64d1-7065-b1ed-c77622be61ea": [
+      {
+        "at": "2026-12-23T23:09:28Z",
+        "by": "agent:facilitator",
+        "text": "Description until 2026-12-23, kept word for word: sync calendar prints \"codec migration deferred until calendar synchronization conflicts are resolved\" beside every conflict (seen 2026-12-19 in the tutorial). A user cannot act on it. Name what waits (rewriting an event in the current format) or leave it to --debug."
+      }
+    ],
+    "01a29036-4624-739c-a24e-6c34ea5f55d3": [
+      {
+        "at": "2026-12-23T23:09:28Z",
+        "by": "agent:facilitator",
+        "text": "Description until 2026-12-23, kept word for word: A Habit occurrence a calendar edit moved arrives at its new start, not its original slot (Darrion, 2026-12-19, after the Dec 19 Weekly review move did not appear on tiny-server). Progress 2026-12-19: spec process.md defines arrival; Core catch-up reads waiting moves (moved_starts). Left: release and deploy."
       }
     ]
   }

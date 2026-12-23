@@ -1,5 +1,5 @@
 {
-  "$schema": "https://clearhead.dev/schemas/v0.10.0/charter_metadata.schema.json",
+  "$schema": "https://clearhead.dev/schemas/v0.15.0/charter_metadata.schema.json",
   "actions": {
     "01a12c17-0314-7f10-8628-3f27adcb36ac": {
       "created": "2026-10-11T17:51:08.052Z"
@@ -208,6 +208,13 @@
         "text": "Done in clearhead-core 92e36bf..8578a32 (14 commits, +522/-6230 including tests). Full gate green after each batch. Sync now holds two cases with a warning instead of adopting: a recurring VTODO, and a one-off that became recurring on the phone (both tests fail before the guards; before, the second silently unscheduled the Action). Kept: the store-history skip in adoption, since without it a locally deleted Habit came back (test a_habit_deleted_here_is_not_taken_back_in_from_its_calendar_series). Every plan subcommand and the import verb are gone; export plans lives in cli/export.rs. Checked on a copy of srr: adopt, idle, apply habits made 2 occurrences, idle. Follow-ups filed: =retire-occurrence-key-fields, =hold-rejected-recurring."
       }
     ],
+    "01a2736d-f133-72a3-ad41-080982a8ac6d": [
+      {
+        "at": "2026-12-23T23:09:29Z",
+        "by": "agent:facilitator",
+        "text": "Description until 2026-12-23, kept word for word: Darrion and agent:claude, 2026-12-14: an Action whose < resolves to a Habit waits for the whole series to end (linting.md: a Habit's state is its whole series). That is rarely meant (real cases: start a new routine once an old one ends; act after a Habit with UNTIL finishes), so it is allowed but likely a mistake. Spec first (linting.md) if warned: suggest the occurrence instead. Kind-change accept already retargets dependents to the first occurrence (=core-habit-conversion)."
+      }
+    ],
     "01a27390-d8cc-7c20-a9a3-56bd0fe2b126": [
       {
         "at": "2026-12-14T18:43:42Z",
@@ -232,6 +239,13 @@
         "at": "2026-12-15T06:04:27Z",
         "by": "agent:claude",
         "text": "Landed as clearhead-core b0d9a9b; now comes from the host through WorkspaceAssemblyInput (Darrion chose option A, 2026-12-15). Core declares v0.11.0 from 5cd70e7."
+      }
+    ],
+    "01a2919e-644b-7516-82f3-bab7d92986a1": [
+      {
+        "at": "2026-12-23T23:09:30Z",
+        "by": "agent:facilitator",
+        "text": "Description until 2026-12-23, kept word for word: Split from =kind-change-limits (Darrion 2026-12-20). observability.md specifies habit_edited, habit_completed and habit_catchup_pending, but Core emits none of them (telemetry.rs has only instance_generated, instance_completed, instance_skipped and converted_to_habit), so no Habit ending is recorded: by hand, a series deleted on the calendar (Decision 73), or a recurring -> one-off accept (kind_change.rs end_habit). Spec first: whether the accept that ends a Habit is habit_completed or an event of its own, and the calendar_link_held row, whose hold Decision 73 withdrew."
       }
     ]
   }

@@ -1,5 +1,5 @@
 {
-  "$schema": "https://clearhead.dev/schemas/v0.10.0/charter_metadata.schema.json",
+  "$schema": "https://clearhead.dev/schemas/v0.15.0/charter_metadata.schema.json",
   "charter": {
     "id": "019c4f48-6441-75dd-b285-33718b9be996"
   },
@@ -423,6 +423,11 @@
         "at": "2026-11-25T01:18:25Z",
         "by": "agent:facilitator",
         "text": "Nit from review 20261105-101921/3: harmless, but looser than the published key."
+      },
+      {
+        "at": "2026-12-23T23:09:30Z",
+        "by": "agent:facilitator",
+        "text": "Description until 2026-12-23, kept word for word: canonical_slot in clearhead-core domain/habit_slots.rs (line ~121) accepts 20261026T09:00:00 and 2026-10-26T090000, which ISO 8601 forbids. Check the spec's accepted input forms first; refusing mixed forms is how-level unless the spec says otherwise."
       }
     ],
     "01a1b77b-4600-7761-9ce4-3e4e04b03141": [
@@ -538,11 +543,39 @@
         "text": "Grammar 0.12.0 released and published 2026-11-25; Core 9f692ea moves its pin and adds the with_typed_predecessor snapshot, so Core's suite is green again. Still left: E009/W008/W009 (absent from Core), and index chain and graph dependencies drop charter targets."
       }
     ],
+    "01a21e5c-c052-7140-84a6-49f9dc21d961": [
+      {
+        "at": "2026-12-23T23:09:31Z",
+        "by": "agent:facilitator",
+        "text": "Description until 2026-12-23, kept word for word: stamp_sidecar_entries and stamp_charter_id in clearhead-cli/src/filesystem/sidecar.rs read, modify and write the sidecar without lock_sidecar, which append_note_to and doctor take. The LSP stamps on every save (lsp/handlers.rs:136), so a save that lands while the CLI appends a note can write back the sidecar it read before the note and drop the note. Found by reading the code on 2026-11-27, not reproduced: first write a test that interleaves the two, then take the lock in both stamp functions."
+      }
+    ],
+    "01a24ebc-0ec3-7360-81e9-7e9b081618bb": [
+      {
+        "at": "2026-12-23T23:09:31Z",
+        "by": "agent:facilitator",
+        "text": "Description until 2026-12-23, kept word for word: Darrion, 2026-12-07: both stay visible but as information, not warnings: a New charter holding open actions, and a charter that names no objective (inbox and someday-maybe have none by design). The warning for an in-progress action under a New charter stays, as process.md specifies. Doctor has no information level today, so the spec gains one (doctor exits 0 clean, 1 warnings, 2 violations; information must not change the exit). Spec first, then Core. Darrion, 2026-12-08: doctor uses the linter's levels (error, warning, info); the spec names no implementation. Drafted as specifications doctor.md, an index of checks that link their owning pages, uncommitted for review. Darrion, 2026-12-08: doctor runs all four sources (syntax, lint, workspace, config) by default, lint rules opted out one by one; missing identity warning, mismatched charter id error, orphaned notes warning; config: invalid JSON error, invalid value and missing additional workspace warning, unknown field info. Darrion, 2026-12-08, revising 12-07: a New charter's not-started actions are planning and get no finding at all (doctor is for drawing attention); only an in-progress action beneath a New or Blocked charter warns. 2026-12-08: Darrion set the direction that process lives at the reporting level (queries over the graph, configurable), decoupled from the ontology; drafted as platform Decision 71 (uncommitted), Decision 70's consequence amended. doctor.md's built-in checks shrink to integrity; process checks wait for the reporting layer. Spec landed in specifications 482cee4 (2026-12-08). Left for Core: an info level, Violation renamed Error, configuration findings, and running lint by default; moving the process checks out is process-reports."
+      }
+    ],
+    "01a253c7-4d78-7d73-bb03-ffebd7838fa5": [
+      {
+        "at": "2026-12-23T23:09:31Z",
+        "by": "agent:facilitator",
+        "text": "Description until 2026-12-23, kept word for word: NEEDS DECISION. Darrion chose 2026-12-08 to specify doctor as rules with cases levelled by consequence (more compressed and clearer than 37 codes). Draft: specifications doctor.md Rules section, uncommitted, open in the Review tab. Departs from Core in four places: an ambiguous predecessor is an error (Core: warning); misplaced notes are info (warning); a missing parent with open actions folds into the missing-parent case; charter-id-missing (an implementation's contract) and implausible-created timestamps leave doctor. Committed to specifications main as ee80082 (2026-12-15); review it there."
+      }
+    ],
     "01a259e2-4b57-7752-b29e-8557d70b770f": [
       {
         "at": "2026-12-11T22:01:34Z",
         "by": "human:darrion",
         "text": "see this is where the version check for checkhealth comes in especially for nvim for the cli its has the grammer statically built and for nvim that is why checking the structure via checkhealth is important"
+      }
+    ],
+    "01a2672b-5ec2-7b01-942c-81771ce225df": [
+      {
+        "at": "2026-12-23T23:09:32Z",
+        "by": "agent:facilitator",
+        "text": "Description until 2026-12-23, kept word for word: From =stale-writer-guard (Darrion, 2026-12-11: the guard is checkhealth's version check). clearhead-lsp --version prints nothing today, so checkhealth can only say the binary exists. Done when clearhead-lsp --version prints \"(specification vX, grammar vY)\" like the CLI and health.lua warns when it differs from the CLI's grammar, with a test in tests/health_spec.lua. Worker job via dispatch."
       }
     ]
   }

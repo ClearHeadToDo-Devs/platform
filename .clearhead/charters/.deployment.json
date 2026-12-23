@@ -1,5 +1,5 @@
 {
-  "$schema": "https://clearhead.dev/schemas/v0.8.0/charter_metadata.schema.json",
+  "$schema": "https://clearhead.dev/schemas/v0.15.0/charter_metadata.schema.json",
   "charter": {
     "id": "01a00363-93cf-7903-9080-a9ef8eb0ba2e"
   },
@@ -62,6 +62,13 @@
         "at": "2026-11-25T01:18:23Z",
         "by": "agent:facilitator",
         "text": "Found 2026-10-06: cargo build --release -p clearhead --no-default-features warns dead_code."
+      }
+    ],
+    "01a1a965-9658-75e1-99f8-3ab2f9ea79d5": [
+      {
+        "at": "2026-12-23T23:09:29Z",
+        "by": "agent:facilitator",
+        "text": "Description until 2026-12-23, kept word for word: NEEDS TOKEN: this host has no crates.io credentials. From clearhead-core at tag v0.4.0, run cargo publish -p clearhead_core, then cargo publish -p clearhead. Or decide the registry can wait and cancel this. Facilitator, 2026-12-11, checked against current state at Darrion's request: crates.io still has clearhead 0.3.1 and clearhead_core 0.3.0 (2026-10-06); Core is tagged v0.7.0. tree-sitter-actions already publishes through trusted publishing, which Core could copy."
       }
     ]
   }
