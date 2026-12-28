@@ -19,7 +19,7 @@ cat >"$t/bin/gh" <<EOF
 #!/bin/sh
 case "\$2" in
     view) echo "sha256:\$(cat "$t/digest")" ;;
-    download) while test "\$1" != -D; do shift; done; cp "$t/$a.tar.xz" "\$2/" ;;
+    download) echo "\$*" >"$t/asked"; while test "\$1" != -D; do case \$1 in clearhead-*) f=\$1 ;; esac; shift; done; cp "$t/$a.tar.xz" "\$2/\$f" ;;
 esac
 EOF
 chmod 0755 "$t/bin/gh"
@@ -49,6 +49,19 @@ echo 0000 >"$t/digest"
 if "$script" v0 "$t/bad" 2>/dev/null; then no "mismatch exits non-zero"; fi
 ok
 test ! -e "$t/bad" || no "mismatch installs nothing"
+ok
+
+# The phone gets the Android archive; a machine no release is built for gets nothing.
+sha256sum "$t/$a.tar.xz" | cut -d' ' -f1 >"$t/digest"
+fake_uname() { printf '#!/bin/sh\ncase $1 in -o) echo %s ;; -m) echo %s ;; esac\n' "$1" "$2" >"$t/bin/uname"; chmod 0755 "$t/bin/uname"; }
+fake_uname Android aarch64
+"$script" v0 "$t/phone" >/dev/null
+grep -q 'clearhead-aarch64-linux-android.tar.xz' "$t/asked" || no "Termux asks for the Android archive"
+ok
+fake_uname GNU/Linux riscv64
+if "$script" v0 "$t/none" 2>/dev/null; then no "unknown machine exits non-zero"; fi
+ok
+test ! -e "$t/none" || no "unknown machine installs nothing"
 ok
 
 echo "install-release-test > $pass passed"
