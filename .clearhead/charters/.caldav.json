@@ -102,6 +102,11 @@
         "at": "2026-12-23T23:09:28Z",
         "by": "agent:facilitator",
         "text": "Description until 2026-12-23, kept word for word: A Habit occurrence a calendar edit moved arrives at its new start, not its original slot (Darrion, 2026-12-19, after the Dec 19 Weekly review move did not appear on tiny-server). Progress 2026-12-19: spec process.md defines arrival; Core catch-up reads waiting moves (moved_starts). Left: release and deploy."
+      },
+      {
+        "at": "2026-12-28T19:39:21Z",
+        "by": "agent:facilitator",
+        "text": "tiny-server rebooted into image 20261228192006 with ClearHead 0.15.1: no failed units, one calendar cycle clean, phone sync works. No occurrence was moved during the check."
       }
     ]
   }
