@@ -65,6 +65,9 @@ Consequences worth stating plainly:
   a decision (by number or path) and holds the task state; it does not restate
   the decision text. A charter log entry names the decision and the commit in
   one line — it never recaps the analysis.
+- **A decision stays evergreen.** It says what was chosen and why, at a level
+  that still reads true once the work is done. The rollout (what comes first,
+  which hook changes) goes in a charter, or an action if it is small.
 - **Charter logs hold dated findings, not decisions.** A finding is what a run
   observed; a decision is a choice that outlives the run. If a finding turns out
   to be a decision, put the decision in `DECISIONS.md` and leave the log line

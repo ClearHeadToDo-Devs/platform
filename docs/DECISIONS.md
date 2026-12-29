@@ -8,7 +8,7 @@ generated: { by: human:Darrion, at: 2025-11-01 }
 
 **Last Updated:** December 29th 2026 **Status:** Living Document
 
-This document records decisions that bind more than one repository: the specification, repository topology, and shared tooling. A decision only one repository must honor lives in that repository's `docs/DECISIONS.md` (see [Where knowledge lives](CONTRIBUTING.md#where-knowledge-lives)). Some older entries below predate that split. Each decision includes context, rationale, alternatives considered, and trade-offs.
+This document records decisions that bind more than one repository: the specification, repository topology, and shared tooling. A decision only one repository must honor lives in that repository's `docs/DECISIONS.md` (see [Where knowledge lives](CONTRIBUTING.md#where-knowledge-lives)). Some older entries below predate that split. Each decision includes context, rationale, alternatives considered, and trade-offs. It leaves out the rollout (order of work, action aliases, what is built so far), which belongs in a charter or action; write a new entry to this rule, not by copying an older one.
 
 ---
 
@@ -49,17 +49,12 @@ search through the computer for workspace folders".
 - **Resolution is scoped.** A reference resolves only among the workspaces in view: the current one and its
   `additional_workspaces` (`workspace.md`, Query Scope). Nothing searches the machine for workspaces, and the graph
   carries no storage facts (`ontology.md`).
-- **A caller outside every workspace supplies the scope.** The focus hook carries the workspace with the session, from
-  start (nvim knows the buffer's file) to stop. Darrion chose to carry it "for now"; the facilitator recommends the root
-  path over `workspace_name`, since a name only resolves among the workspaces already in view.
-
-**Consequence:** `workspace.md` Query Scope states the rule in one sentence. Before, it had to be read out of
-`ontology.md` and `workspace.md` together.
+- **A caller outside every workspace supplies the scope,** carried from where the workspace was known.
 
 **Alternative rejected:** a machine-wide list of workspaces (a global `additional_workspaces`), so any UUID resolves from
 anywhere. It needs a registry kept up to date, or a crawl, and one key would then mean two things: what exists on this
 machine, and what this project sees (platform sees its submodules; a submodule sees less, by design). How the two could
-relate is left open as `=workspace-scope-layers`.
+relate is left open.
 
 **Trade-off accepted:** an action moved to another workspace breaks a path carried for it; that is rare, and it fails
 loudly.
@@ -68,7 +63,7 @@ loudly.
 
 ## Decision 78: The Language Server Is the Shared Editor Layer; Hints Signal and Hover Reads
 
-Decided by Darrion on 2026-12-29 with the facilitator, while starting LSP hover for notes (`=notes-render`): "this is a
+Decided by Darrion on 2026-12-29 with the facilitator, while starting LSP hover for notes: "this is a
 great usecase for inlay hints to be used and then yes the tooltip can be an overlay with headers for dates and a
 message, allowing it to be a system layer on top of our api while ALSO taking away the need from the editor", and "i
 like the idea of having the lsp be relatively powerful so we can leverage this over several tools".
@@ -85,9 +80,6 @@ like the idea of having the lsp be relatively powerful so we can leverage this o
   cursor, so it is a code action, which can also list each target state and a follow-up.
 - **The language server is a frontend over `clearhead_core`, like the CLI** (Decision 67): its features call Core and
   hold no logic of their own, so every editor gets them.
-
-**Consequence:** the nvim notes renderer (`notes.lua`) goes once hover shows notes, and the plugin enables inlay hints
-for actions buffers.
 
 **Alternatives rejected:** a code lens with the note count (duplicates hover, costs a line per action in VS Code); an
 nvim extmark that counts notes (nvim only).
@@ -107,20 +99,18 @@ standard". And on writing it out: "its the servers zone as the server owns the t
 travelling and it needs to be converted someone can put the tz in there".
 
 - **A time written without a zone means the sync host's zone.** The host is the machine that runs `clearhead sync
-  calendar`, and its zone is the system's (tiny-server: America/Los_Angeles). It applies to one-off Actions and Habits alike.
+  calendar`, and its zone is the system's. It applies to one-off Actions and Habits alike.
 - **Sync writes that zone to the calendar.** Such a time goes out with the host's TZID, never as a floating time, so
   every device shows the same moment wherever it is.
 - **A zoned time from the calendar is converted into the host's zone.** That includes a `RECURRENCE-ID` naming the
   occurrence an override moves: it picks out the slot at that moment in the host's zone. An override that matches no
   slot is held and reported, never kept silently.
 - **Another zone is written explicitly.** A time that must stay in a different zone (travel) carries its zone in the
-  text, which waits on `=zone-suffix` (RFC 9557). To move the whole schedule, change the host's zone.
+  text, as RFC 9557 writes it. To move the whole schedule, change the host's zone.
 
-**Consequence:** `ics_schedule_spec.md` changes where it preserves a floating frame and keys a floating slot: a
-workspace time without a zone is no longer floating on the calendar. A Habit written without a zone keeps its floating
-slot keys whether the calendar holds it floating or in the host's zone, so its occurrence ids never change (corrected
-2026-12-18 while building it: no re-keying is needed). A host whose zone has no IANA name writes such a time floating.
-All-day (DATE) times are unchanged.
+**Consequence:** a workspace time without a zone is no longer floating on the calendar. A Habit written without a zone
+keeps its floating slot keys whether the calendar holds it floating or in the host's zone, so its occurrence ids never
+change. A host whose zone has no IANA name writes such a time floating. All-day (DATE) times are unchanged.
 
 **Alternative rejected:** matching an override by its clock time in the zone the phone wrote (the facilitator's
 proposal): it keeps the calendar floating, so a travelling phone and the server would hold the schedule in different
@@ -133,16 +123,14 @@ host's zone, not local time.
 sync wrote in the previous host zone keeps its wall time. Sync recorded the zone it wrote, so a calendar time still in
 that zone is its own write, not a phone edit: it reads as a time without a zone, and is written again in the new host
 zone. The text never changes, 12:00 stays 12:00 in the new zone, and moves waiting for their occurrence keep matching.
-This covers renaming the zone (tiny-server's `US/Pacific` to `America/Los_Angeles`) and moving the server alike.
-Found rehearsing that rename on a copy of the tiny-server hub: the series read as a phone edit in another zone, so it
-conflicted on every run, and a waiting move was dropped as naming no occurrence. Rejected: treating a zone and its
-tzdata aliases as one (covers a rename only), and keeping the old zone name.
+This covers renaming the zone and moving the server alike. Rejected: treating a zone and its tzdata aliases as one
+(covers a rename only), and keeping the old zone name.
 
 ---
 
 ## Decision 76: Doctor Reports on Its Own Machine
 
-Decided by Darrion on 2026-12-17, for `=sync-conflicts-in-doctor` (which machine should report a calendar conflict?).
+Decided by Darrion on 2026-12-17, on which machine should report a calendar conflict.
 "the doctor runs locally we arent going to do a network hop but instead we might just run doctor on the tiny server with
 some mechanism to send the results out when necessary"
 
@@ -151,19 +139,19 @@ some mechanism to send the results out when necessary"
   they tell a conflict from an edit still waiting to sync. Each sync records the items it left undecided beside its
   bases, and doctor reports those that still disagree.
 - **Passing a report on belongs to the host.** A scheduler runs `clearhead doctor --json` and sends the findings it cares
-  about; the calendar ones have codes starting `calendar-`. How tiny-server does that is personal-os's to decide.
+  about; the calendar ones have codes starting `calendar-`.
 
 **Alternative rejected:** a tracked file of open conflicts that git carries to every machine: a new synced format that
 is out of date between cycles.
 
-**Trade-off accepted:** until a host sends reports on, the desktop says nothing about a conflict tiny-server found.
+**Trade-off accepted:** a machine says nothing about a conflict another machine found, unless that host passes it on.
 
 ---
 
 ## Decision 75: ClearHead's Calendars Are Its Own
 
-Decided by Darrion on 2026-12-17, answering personal-os `=calendar-new-collection` (should the sync cycle discover a new
-charter's collection itself?). "clearhead calendars are their own thing and we want to avoid people just making a
+Decided by Darrion on 2026-12-17, on whether the sync cycle should discover a new charter's collection itself.
+"clearhead calendars are their own thing and we want to avoid people just making a
 charter because they made a calendar". And on discovery: "that i think can be a runbook because again we dont want to
 bake in vdirsyncer work".
 
@@ -172,15 +160,6 @@ bake in vdirsyncer work".
   Events added from a phone to a ClearHead calendar still sync. A calendar is not a way to make a charter.
 - **Discovery is a runbook step.** Neither ClearHead nor a host's sync cycle runs `vdirsyncer discover`. When a charter
   gets its first Plan, an operator discovers its collection and names the new remote calendar once.
-
-**Corrections to Decision 74**, found applying it on tiny-server (2026-12-16): ten alias-named collections existed
-there, not only SRR's; they were moved by hand, as that decision expected. And the first `metasync` after discovery
-creates a calendar stops on a `displayname` conflict, because Radicale reports its path (`user/<id>`) as the name;
-the scratch measurement had not covered a calendar vdirsyncer itself created. Setting the name once on the server
-resolves it, and later metasyncs keep it current.
-
-**Consequence:** the CLI cookbook and personal-os's `vdirsyncer.conf` use `["from a"]`, and personal-os's
-`docs/services-sync.md` carries the new-calendar runbook; `=calendar-new-collection` closes.
 
 **Alternatives rejected:** `["from a", "from b"]` (a server-made calendar arrives as an unowned collection that
 blocks sync); marking ClearHead calendars by a metadata property (vdirsyncer cannot filter on one, so it needs a
@@ -193,7 +172,7 @@ script of ours); discovering in the cycle (vdirsyncer work baked into the host's
 ## Decision 74: A Charter's Calendar Collection Is Named by Its Id
 
 Decided by Darrion on 2026-12-16, changing the collection path in `workspace.md` (Plans). `clearhead rename charter`
-(0.9.0) moves a charter's collection, because its path came from the charter's anchor. To a sync tool a moved collection
+moves a charter's collection, because its path came from the charter's anchor. To a sync tool a moved collection
 is a new calendar beside an emptied one, and ClearHead must not drive the transport to repair that (Decision 31). "its
 an overall better format for exactly this reason better to have actual data and it makes the work more consistent and
 simple"
@@ -207,15 +186,11 @@ simple"
   charter's alias and keeps it current. A transport that syncs metadata (vdirsyncer `metasync` with
   `metadata = ["displayname"]`) shows the alias as the calendar's name; one that does not shows the id.
 - **No migration code.** A collection at its old path is unowned, which doctor already reports as an error. As in
-  Decision 31, existing files are fixed by hand before 1.0. On 2026-12-16 one collection existed across our workspaces
-  (SRR's `plans/next`, one event, not synced).
+  Decision 31, existing files are fixed by hand before 1.0.
 
 **Measured** (2026-12-16, Radicale 3 and vdirsyncer 0.21, scratch): without metasync the server names the calendar
 `test/<uuid>`; with metasync it reads the alias, and after the alias changes, the next metasync renames it in place, with
 no new collection.
-
-**Consequence:** rename stops moving collections and loses that code; the cookbook makes metasync part of the setup;
-`=rename-collection-transport` closes.
 
 **Alternatives rejected:** ClearHead running vdirsyncer or the server on rename (crosses Decision 31's boundary, and the
 cookbook forbids automating `--force-delete`); keeping anchor paths and documenting the transport steps (a known gap on
@@ -248,10 +223,6 @@ outside of that core."
   closure."
 - **A series that runs out leaves its Habit open.** When an open Habit's rule has no slot left (`UNTIL` passed or
   `COUNT` spent), lint W019 says so, and the user completes the Habit or extends the end.
-
-**Consequence:** sync needs no replacement detection; `=core-habit-links` shrinks to tests that pin both DAVx5 cases
-as new events. `process.md` (Kind changes and identity, Habits) and `linting.md` (W019) change to match; the
-deletion rule and W019 are `=deleted-series-completes` and `=ended-series-lint`.
 
 **Left open:** whether a check reports possible duplicates, and where: doctor's rules are integrity, and a possible duplicate is not
 an integrity fault.
@@ -311,21 +282,16 @@ Decided by Darrion on 2026-12-07, in conversation with the facilitator. An area 
 an objective file whose state is kept up rather than reached once, as ontology Decision 2 already allows ("achieved
 once or maintained"). Areas get no document type, config list or tag of their own. A charter that serves an area
 names it in `objectives:`, and narrower objectives sit under it as sub-objectives. This settles the question
-Decision 43 left open. The structure exists today, so nothing in the specification or Core has to change for it.
+Decision 43 left open.
 
-**Consequence:** `doctor` reports a charter that names no objective as information, not a warning (the inbox and
-someday-maybe have none by design), and does the same for a `New` charter holding open actions; an in-progress
-action under a `New` charter stays a warning (process.md). That needs an information level in `doctor`
-(platform =doctor-planning-warnings).
-
-**Amended 2026-12-08:** a `New` charter's actions that are not in progress get no finding at all; that is
-planning. Both remaining checks are process, so under Decision 71 they become reports rather than `doctor` rules.
+**Consequence:** a charter that names no objective is not at fault (the inbox and someday-maybe have none by design),
+and open actions under a `New` charter are planning. Whether either is worth showing is a process report, not a
+`doctor` rule (Decision 71).
 
 **Alternatives rejected:** areas as a workspace config list that charters and objectives reference (a second list
 beside `objectives/` saying the same thing); areas as contexts (Decision 43).
 
-**Left open:** whether an objective may hold actions and habits directly, so an area's loose work lives under it
-(the areas-and-inbox charter's step 2).
+**Left open:** whether an objective may hold actions and habits directly, so an area's loose work lives under it.
 
 ---
 
@@ -340,9 +306,9 @@ deliberate wipe. This follows vdirsyncer (a completely emptied storage needs `--
 (`confirmbigdel`) and Syncthing (a folder without its marker is stopped).
 
 **Consequence:** in the normal cycle vdirsyncer guards each collection on the server side and ClearHead guards the
-whole vdir on the local side. calendar-e2e scenario 06 expects the refusal.
+whole vdir on the local side.
 
-**Alternatives rejected:** deferring any emptied collection that has history (run 20261205-044224: it deferred a
+**Alternatives rejected:** deferring any emptied collection that has history (tried: it deferred a
 charter an Action was moved into, duplicated that Action, and left charters stuck with no way out); treating a
 missing directory as absent but an empty one as deletion (relies on failures removing directories, unverified).
 
@@ -358,9 +324,7 @@ sync, Decision 64's mirror run through vdirsyncer and a real Radicale, live in t
 guidance for setting that chain up yourself. They test ClearHead's behaviour, so they fail where it gets fixed.
 personal-os runs the same scenarios against its services image as a short deployment check.
 
-**Consequence:** one setup guide, not two; it grows from the clearhead-cli cookbook
-(`docs/cookbook/radicale-vdirsyncer.md`). Sandbox workers can run the scenarios only once the sandbox carries
-Radicale and vdirsyncer.
+**Consequence:** one setup guide, not two.
 
 **Trade-off:** these tests need two outside programs, Radicale and vdirsyncer, that the Core gate does not.
 
@@ -371,7 +335,7 @@ Radicale and vdirsyncer.
 Decided by Darrion on 2026-11-29 (assistant discussions/parser-boundary.md), after the C4 drafts showed code outside
 Core reading the tree-sitter grammar for meaning. A Rust consumer that links Core, today the language server, parses
 and walks `.actions` only through Core's API; it does not depend on `tree-sitter-actions`, so the grammar's node names
-are Core's concern alone; once the code has moved, the Structurizr arrow runs from the LSP to Core, not the parser. An editor plugin is
+are Core's concern alone. An editor plugin is
 different: it installs the parser beside itself, may run without the CLI, and must not raise an error when the CLI is
 missing, so it may use the grammar directly, for highlighting and for its own queries. Those queries ship with the
 grammar in `tree-sitter-actions/queries/actions/`, installed the standard way nvim-treesitter installs a parser's queries,
@@ -380,9 +344,8 @@ own tree-sitter queries, retires in favour of `clearhead query`: overlapping int
 The aim is a C4 structure where each arrow has one reason and each job one interface.
 Builds on [Decision 63](#decision-63-the-structurizr-model-is-part-of-how-we-work).
 
-**Trade-off:** Core must expose what the LSP now walks the tree for (the node at the cursor, buffer parsing), and how
-much of `providers.rs` (548 lines) moves is not measured. A grammar change still ripples to editor plugins that
-query it directly.
+**Trade-off:** Core must expose what the LSP would otherwise walk the tree for (the node at the cursor, buffer
+parsing). A grammar change still ripples to editor plugins that query it directly.
 
 ---
 
@@ -411,7 +374,7 @@ Decided by Darrion on 2026-11-29 (assistant discussions/hex-alias-paths.md), aft
 as a short UUID followed by an error. Everywhere a reference is written (the DSL, frontmatter, CLI arguments), a
 UUID reference, full or a prefix of 4 or more hex characters, starts with `#`, as an id does in the DSL. A bare
 reference is always an alias or alias path, even when all hex. Names are never references; a client may search by
-name. Tools show each id's shortest unique prefix, never under 4. Specification cbed0c0.
+name. Tools show each id's shortest unique prefix, never under 4.
 
 **Consequence:** the syntax decides what a reference matches, so the precedence of UUID over alias goes and a new id
 can no longer take over an alias reference that shares its prefix. Old bare UUID references stop resolving until
@@ -437,8 +400,7 @@ side. Sync is a mirror: a recurring event converts to and from a Habit, a one-of
 block. A recurring event created in a calendar app becomes a Habit. "Plan" leaves the codebase, CLI and
 specification in favour of Habit (and Action), including `clearhead plan --rrule`.
 
-**Consequence:** the legacy recurring-Plan sync path (about 2,050 non-test lines in Core, measured 2026-11-28)
-retires once existing vdir series migrate, and the one-off and Habit paths share one conversion and merge.
+**Consequence:** the one-off and Habit paths share one conversion and merge, with no separate recurring-Plan path.
 
 **Trade-off:** a broad rename across specification, Core, CLI and editors before 1.0, where redesign is free.
 
@@ -482,7 +444,7 @@ Core release every time a grammar or fixture pin moves.
 
 ## Decision 61: The CLI Prints the Specification's Shapes; Its Own Shapes Live With It
 
-Decided by Darrion on 2026-11-09, in a facilitator session, while `=notes-render` was adding `show --json`. Amends Decision 60's "with a schema in `specifications/schemas`".
+Decided by Darrion on 2026-11-09, in a facilitator session. Amends Decision 60's "with a schema in `specifications/schemas`".
 
 - **One shape per thing.** "thinking about if theres a unified structure". A CLI output that carries an entity prints it as the specification already defines it (`actions.schema.json`, `charters.schema.json`, the note in `charter_metadata.schema.json`), not a shape of its own; `show notes <id>` is a list of those notes. No new schema is made for a command that only prints existing data.
 - **The specification is for what every implementation agrees on.** "these specs for the cli commands go just there, in the cli repo, rather than the specification repo that is meant for more stuff that is implementation agnostic". `specifications` holds the files on disk, the ontology, and the shapes every host exchanges (entities, transactions, query results). A shape only the CLI has, such as a command's wrapper or exit codes, is the CLI's interface and its schema lives in the CLI's repository, checked by the CLI's tests.
@@ -491,7 +453,7 @@ Decided by Darrion on 2026-11-09, in a facilitator session, while `=notes-render
 
 ## Decision 60: Clients Reach Core Through the CLI's Schema'd JSON
 
-Decided by Darrion on 2026-11-06, in a facilitator session, after asking whether clearhead.nvim should bind to Core in process (mlua). The work is `=cli-json-contract`.
+Decided by Darrion on 2026-11-06, in a facilitator session, after asking whether clearhead.nvim should bind to Core in process (mlua).
 
 - **Clients depend on data, not on CLI text.** "its more about making sure the json format is consistent with schemas so that the plugin can work through data rather than strings which is fine because nvim reads that natively as will any other tool". Every CLI output a client reads has a JSON form with a schema in `specifications/schemas`, checked by `spec_conformance`; human-facing text stays free to change.
 - **The binary is the accepted cost.** "i think its a tradeoff we made and fighting against it would only result in more churn with little to no benefit". Clients run the released `clearhead` and `clearhead-lsp`; an in-process binding would still be a per-platform binary, and Neovim has no WASM runtime.
@@ -502,7 +464,7 @@ Decided by Darrion on 2026-11-06, in a facilitator session, after asking whether
 
 ## Decision 59: Archive and Unarchive Move Whole Root Trees
 
-Decided by Darrion on 2026-11-02, answering the questions on `=close-individually` (platform charter log, entries that day). Builds on [Decision 58](#decision-58-closure-is-a-state-transition-archive-is-storage) and delivers the unarchiving [Decision 14](#decision-14-archiving-actions) promised. The plan is [the proposal](close-individually-proposal.md).
+Decided by Darrion on 2026-11-02. Builds on [Decision 58](#decision-58-closure-is-a-state-transition-archive-is-storage) and delivers the unarchiving [Decision 14](#decision-14-archiving-actions) promised.
 
 - **Nothing archives on a close.** "archival is a bulk process usually done at the end of a charter, we CAN archive individual actions but the default is a state change."
 - **Archive on save stays.** "yes the archive on save stays on its how we keep the active charters tidy". This changes neither the setting nor its default.
@@ -512,15 +474,15 @@ Decided by Darrion on 2026-11-02, answering the questions on `=close-individuall
 - **Both flags exist.** "reopen cascade is for reopening a task and its children, while unarchive --reopen would BOTH move and reopen the actions."
 - **The flags compose.** "--reopen and --cascade need to be two separate flags, one cascades down to the whole tree, while the other reopens the single action. combined, they will open AND move the whole tree. composobility". So `unarchive --reopen` reopens the root only.
 - **W002 stays a warning by default.** "i think the default stays, it should be rare that you unarchive a parent only to reopen the root and i think that should still be a warning by default." The shape described there draws W003 (tested); it stays a warning too.
-- **A cascade forces the target and every open member,** amending Core Decision 2 for `--cascade` only; the single verbs still refuse a closed target. "if we say cascade the implication is 'this and all children should be closed GO' the only piece that we skip is stuff that is already closed so it doesnt lose the closure date and cancelled is a different thing so if im closing it im CLOSING it do what i mean and stop trying to be smart" (charter log, 2026-11-02T02:38). So `complete --cascade` makes a `[_]` target `[x]` with a new date, and an `[x]` target keeps its date; members already closed, cancelled ones included, keep their state and date; `cancel --cascade` mirrors this. Nothing refuses when nothing is open: the outcome already holds, so it succeeds and changes nothing. `reopen --cascade` follows the same spirit.
+- **A cascade forces the target and every open member,** amending Core Decision 2 for `--cascade` only; the single verbs still refuse a closed target. "if we say cascade the implication is 'this and all children should be closed GO' the only piece that we skip is stuff that is already closed so it doesnt lose the closure date and cancelled is a different thing so if im closing it im CLOSING it do what i mean and stop trying to be smart". So `complete --cascade` makes a `[_]` target `[x]` with a new date, and an `[x]` target keeps its date; members already closed, cancelled ones included, keep their state and date; `cancel --cascade` mirrors this. Nothing refuses when nothing is open: the outcome already holds, so it succeeds and changes nothing. `reopen --cascade` follows the same spirit.
 
-**Reading, built as written while `=archive-child` waits for Darrion:** single-action archive takes a closed root with its whole tree closed, because a child in the completed file must detach and could return only as a new root. A child is refused and its root named; this can be relaxed later.
+- **Single-action archive takes a closed root with its whole tree closed.** "right refusal since we want to archive a root action". A child in the completed file must detach and could return only as a new root, so a child is refused and its root named.
 
 **Trade-offs accepted:** a line closed through the CLI stays in the active file until something sweeps it. With archive on save on, a plain `unarchive` holds only until the next save of that file, when the still-closed tree is swept back with nothing lost (tested).
 
 ## Decision 58: Closure Is a State Transition; Archive Is Storage
 
-Decided by Darrion on 2026-11-01, answering `=complete-explicit-batch`: the plain verb is not the batch command the specification allows ([process.md](../specifications/process.md), On Child Actions), so a cascade must be asked for. Amends [Decision 14](#decision-14-archiving-actions), which had the LSP archive as part of its generation workflow. The design and its open questions are in [the proposal](close-individually-proposal.md).
+Decided by Darrion on 2026-11-01: the plain verb is not the batch command the specification allows ([process.md](../specifications/process.md), On Child Actions), so a cascade must be asked for. Amends [Decision 14](#decision-14-archiving-actions), which had the LSP archive as part of its generation workflow.
 
 - **The API is unopinionated.** "generally we want the api to be unopinionated with optional functinality extensions and so the process we define is just an opinionated configuration or workflow."
 - **Close acts on one action; cascade is a flag.** "we can close things individually by default and casacde is a flag and we cant really disallow that condition in a file all we can really do is make it an optional lint." The condition is a closed parent with open children.
@@ -535,17 +497,16 @@ Decided by Darrion on 2026-11-01, answering `=complete-explicit-batch`: the plai
 Decided 2026-10-24 and 2026-10-25 by the human, amending Decision 56. Decision 56 kept a Habit as a recurring VEVENT in its charter's `plans/` vdir, so one folder held two kinds of data: Habits, which are the truth and generate Actions, and one-off events, which are projections of Actions. yapdm, after it, concluded that text stays the truth and standard formats are projections of it. This applies that to Habits, so the calendar becomes an integration point rather than the root.
 
 - **A charter's Habits live in `<charter>.habits.actions`,** beside `<charter>.actions` and `<charter>.completed.actions`, in the actions syntax. A Habit is a top-level line with a recurrence. Its template is either its children or a `template: <name>` line in its description, the binding any event carries (`template-binding-home`, 2026-10-16), and it is stamped beneath each occurrence as a named template is today (`process.md`). A Habit with both draws a lint warning, and its children win. "Subactions do not recur" (Decision 55) stays true of the calendar, where only the Habit's own line appears.
-- **Recurrence returns to the grammar as it was written before Decision 21:** `R:` followed by an RFC 5545 `RRULE` value, after the `@` block it repeats. The block's start is the `DTSTART` and the `RRULE` governs recurrence; the calendar shows the block, as for a one-off (Decision 51), and a `:` window stays unsynchronized, keeping its offset from the block in every occurrence. The specification's Recurrence section, removed in 9533904, comes back scoped to habits files. In `.actions`, recurrence stays a non-goal and `R:` is a lint.
+- **Recurrence returns to the grammar as it was written before Decision 21:** `R:` followed by an RFC 5545 `RRULE` value, after the `@` block it repeats. The block's start is the `DTSTART` and the `RRULE` governs recurrence; the calendar shows the block, as for a one-off (Decision 51), and a `:` window stays unsynchronized, keeping its offset from the block in every occurrence. In `.actions`, recurrence stays a non-goal and `R:` is a lint.
 - **Occurrences are Actions in `<charter>.actions`.** A Habit's id is its line's `#uuid`. An occurrence's id derives from (Habit, slot) and a step's from (Habit, slot, step), so every device computes the same ids.
 - **A missed occurrence stays open.** When a slot arrives, its occurrence is added whether or not earlier ones are done, and each missed one is completed or cancelled by hand. In the human's words, "simpler and more honest." This replaces the one live occurrence of Decisions 55 and 56.
 - **A Habit's own state is the whole Habit.** `[ ]` is active; `[x]` means it is completed in total, and no further occurrences are made.
 - **The calendar is a projection, editable both ways.** The `plans/` vdir is generated: each Habit as a recurring `VEVENT`, each one-off `@` block as before (Decision 51). A calendar edit comes back through the same field-wise three-way merge as one-off blocks (Decision 55): a series edit (time or rule) to the Habit's line, and a single-occurrence edit (a `RECURRENCE-ID` override) to that occurrence's Action, as `ics_schedule_spec.md` already specifies for occurrences. Sharing a calendar with other people needs nothing new here: the vdir is the complete integration boundary, so who else edits a collection is the transport's configuration (vdirsyncer, CalDAV), not ClearHead's.
 - **What the actions syntax cannot hold goes in a sidecar.** `RDATE`, `EXDATE`, a time value's frame (`TZID`, floating, all-day) and a single-occurrence override whose Action does not exist yet are kept in the Habit's sidecar, as an Action's sidecar keeps its Plan link, or in the charter's sidecar, so regenerating the projection loses nothing.
-- **A calendar kind change still goes through Decision 56's proposal.** Darrion decided on 2026-10-25 that accepting one-off → recurring keeps the Action's native UUID as the Habit's id where the relationship can be established, just as a text move does; this amends Decision 56's deletion of the old Action in favor of retaining its identity as the Habit. The old Action does not remain alongside the Habit, and the first occurrence gets its own derived id, not the old Action's id. Native identity is not the transport's UID (`ics_schedule_spec.md`, One-off Plans): a server or client may replace that UID. The 2026-10-16 charter log records DAVx5 doing so on 'does not repeat' and a 'this and following' split. Darrion decided on 2026-10-25: 'confirm the link myself, ambiguous ones wait'. After a UID replacement, native identity is retained only through a link the user explicitly confirms, never through automatic matching. Sync presents the link for confirmation at arrival; an ambiguous relationship stays unresolved and is asked about again on the next sync, as with Decision 56's defer. Darrion further decided on 2026-10-25: 'sure lets hold because yea mistakes are expensive'. An event that looks like a UID replacement but has no plausible candidate is held until the user supplies a link by hand; sync does not create a new entity for it. Doctor reports relationships still held, and its `--fix` invokes the same explicit link operation as sync rather than merging native identities. [Decision 73](#decision-73-a-new-uid-is-a-new-event) withdrew this hold and link on 2026-12-15: a new UID is a new event. Accepting recurring → one-off ends the Habit, and the newest open occurrence keeps its id and becomes the one-off Action; any older open occurrences stay open, to be completed or cancelled by hand.
+- **A calendar kind change still goes through Decision 56's proposal.** Accepting one-off → recurring keeps the Action's native UUID as the Habit's id, just as a text move does; this amends Decision 56's deletion of the old Action. The old Action does not remain alongside the Habit, and the first occurrence gets its own derived id, not the old Action's id. Native identity is not the transport's UID (`ics_schedule_spec.md`, One-off Plans): when a client replaces the UID, the event is a new event ([Decision 73](#decision-73-a-new-uid-is-a-new-event)). Accepting recurring → one-off ends the Habit, and the newest open occurrence keeps its id and becomes the one-off Action; any older open occurrences stay open, to be completed or cancelled by hand.
 - **A kind change made in text is a move:** a one-off becomes a Habit by moving its line into the habits file and adding `R:`, and stops being one the same way. Darrion clarified on 2026-10-25 that the moved line keeps its UUID: the retained identity lets ClearHead recognize that the existing event became recurring. The old Action does not remain alongside the Habit, and occurrences still get their own derived ids; this is not adopting the old Action as an occurrence.
-- **Order, per Decision 54:** the grammar (`R:` in tree-sitter-actions) and the specification (`action_file_format.md`, `ics_schedule_spec.md`, `workspace.md` for the new file and its readers, `ontology.md` for the Habit's state and id, `linting.md` for `R:` in each kind of file and a Habit with both a template line and children, `process.md`) release first; Core then moves Habits from the vdir to the file, and every reader that finds `*.actions` files (Core's assembly, the nvim plugin) learns the suffix in the same cycle. Habits, the calendar, sync and templates all meet here, so it lands in small reviewed steps. The migration is a clean break: the project has no users beyond its authors, so existing vdir Habits are rewritten into habits files once and their event-derived occurrence ids are not carried over. `spec-habits` and `core-habit` are re-scoped to this decision.
 
-**Left open:** pausing a Habit; Decision 56's open question about clients that drop a series' recurrence (`unrecur-series-test`).
+**Left open:** pausing a Habit; Decision 56's open question about clients that drop a series' recurrence.
 
 **Alternatives rejected:** keeping Decision 56 (two kinds of data in one vdir, and a Habit's truth in a format the rest of ClearHead only projects); `R:` on lines in `.actions` (habits and their instances mixed in one file, the problem being undone); a new habit DSL or JSCalendar (the actions syntax already carries trees, windows and states, and `RRULE` text is the standard's own).
 
@@ -565,7 +526,6 @@ Decided 2026-10-11 by the human. A recurring Plan already roots its occurrences:
   - **Accepting recurring → one-off** ends the Habit. The live occurrence keeps its id and becomes the event's one-off Action, its link dropping the slot. Past occurrences keep the Habit's id in the archive.
   - No conversion rewrites an id: the old Action is never adopted as an occurrence, because occurrence ids derive from (Habit, slot).
   - **Amended 2026-12-14 (Darrion): how the answer is given.** "an interactive prompt for humans is good but we also need to have a more structural way to handle these as well for scripts and agents". In a terminal, sync asks accept, revert or defer for each proposal, showing its effects. Scripts and agents name each answer: `--accept <ref>` and `--revert <ref>` (repeatable) and `--accept-all`; field conflicts keep their own `--conflict`. A run with no terminal and no answer for a proposal defers it, lists it with its id and exits 2, as an unresolved conflict does.
-- **Order, per Decision 54:** the specification releases first: `ontology.md` (Habit in the application graph, closing its Recurrence gap), `ics_schedule_spec.md` and `process.md` (the cardinality rule, "Recurring Plans" as Habits, kind-change proposals), `workspace.md`, `observability.md` (its recurring events still describe `.recurring.actions` and `template_uuid`). Core then replaces `domain::Plan` with a Habit whose rule is required.
 
 **Left open:** whether common clients, when a series loses its recurrence, leave the single event at the series start rather than the current slot. If they do, accepting recurring → one-off would pull the live occurrence's block back to that date; the proposal should show it. Untested.
 
@@ -586,23 +546,23 @@ VTODO is an interchange format for scheduled, assignable tasks, and it does that
 - **The calendar shows when time is set aside; ClearHead owns the work.** Plans are VEVENTs only. Sync carries the planned block (`DTSTART`/`DTEND`) and recurrence with its exceptions, as today. The block stays bidirectionally reconciled for now (see Left open).
 - **Name and description merge both ways, as an experiment.** A linked Action's name and description reconcile with `SUMMARY` and `DESCRIPTION` through the same field-wise three-way merge as the block, replacing VEVENT's one-way display projection, since a rename made on the calendar was otherwise silently lost. A Plan's leading directive lines (`template: …`) are never part of the merged description. Renaming one occurrence renames only that occurrence's Action, not the Plan.
 - **Everything else is Action-local.** State, completion, priority and contexts are not synchronized. In the field-authority table of `ics_schedule_spec.md`, the VTODO entries go and name and description become bidirectional.
-- **`plan_component` is retired.** A workspace that still sets `vtodo` gets a warning, and sync converts its linked VTODO Plans to VEVENT through the existing codec conversion, keeping UID, overrides and time values as written. The conversion lives for one release. An unlinked VTODO in an owned collection is never adopted; `doctor` reports it.
+- **`plan_component` is retired.** An unlinked VTODO in an owned collection is never adopted; `doctor` reports it.
 - **One-way export stays.** `clearhead export plans` writes Actions as VTODOs to a file and reads nothing back, so it carries none of the reconciliation cost.
 - **Non-goal: a date-based UI for editing tasks with subactions.** How a calendar should show a tree of work (one entry, or one per step) is an open design problem, and ClearHead does not take it on. A proposal to restore task sync must answer it first.
-- **Order, per Decision 54:** the specification releases first (`ics_schedule_spec.md`, `process.md`, `configuration.md`, `workspace.md`, and the VTODO mapping in `ontology.md`); Core then bumps its pin and removes the VTODO codec and the full-profile reconciliation. This amends Decision 51's calendar bullet, which named both components.
+- **This amends Decision 51's calendar bullet,** which named both components.
 
 **Left open:** after living with VEVENT only, decide whether the calendar keeps this much authority, by workflow (are names, descriptions and blocks actually edited from the calendar?) and by structure (do directive lines survive phone editors, and how often do the merges conflict?). If not, a calendar-side change can instead arrive as a proposal the human accepts in the DSL.
 
 **Alternatives rejected:** keeping VTODO as an opt-in profile (every sync path, codec and test keeps the two-profile split, for a profile nobody uses); projecting only the live occurrence to task clients (fixes the wave, not the trees or the clients); recurring components for template steps (the tree would exist only by convention, and clients would show the wave once per step).
 
-**Trade-off accepted:** work can no longer be completed or reprioritized from a phone; a phone can still move, rename and describe a planned block. A workspace on `vtodo` sees its Plans leave task apps and appear in calendars once converted.
+**Trade-off accepted:** work can no longer be completed or reprioritized from a phone; a phone can still move, rename and describe a planned block.
 
 ## Decision 54: Implementations Rely Only on Published, Pinned Releases
 
 Decided 2026-10-05 by the human, while making the CLI installable with `cargo binstall`. Inside the platform, Core had quietly built against whatever the grammar and specification submodules held: a `[patch]` redirected the grammar, and tests read the spec from a sibling directory. Neither was visible outside the platform, and both broke Core's own CI for at least its last 100 runs.
 
 - **Dependencies are releases.** Core takes the grammar from crates.io at the version its `Cargo.toml` names, in every checkout, as any consumer would. An unpublished grammar is tried with a one-invocation `--config` override, never committed.
-- **Conformance is declared.** `clearhead_core` names the specification release it implements in `[package.metadata.clearhead] specification`, which ships with the published crate. Its CI tests against that tag's published examples; the CLI's `--version` will report it.
+- **Conformance is declared.** `clearhead_core` names the specification release it implements in `[package.metadata.clearhead] specification`, which ships with the published crate. Its CI tests against that tag's published examples.
 - **The platform proves the pins.** Originally this required Core's grammar and specification to equal the platform pins. [Decision 62](#decision-62-core-conformance-follows-the-core-version) keeps the releases pinned but validates them independently.
 
 In the human's words: the spec is required for conformance, and pinning it makes conformance a specific consideration rather than something that just happens and can break the build.
@@ -613,23 +573,22 @@ In the human's words: the spec is required for conformance, and pinning it makes
 
 ## Decision 53: Queries Read the Application Graph
 
-Decided 2026-10-04 by the human while `v5-queries` moved every saved query to the `app:` vocabulary. Each point was a choice the move forced.
+Decided 2026-10-04 by the human, as every saved query moved to the `app:` vocabulary. Each point was a choice the move forced.
 
-- **Rows locate an entity from the data root.** Index and tree rows carry `source_file` exactly as `app:file` (`charters/next.actions`) and an absolute `data_root`, replacing `charter_root`. The graph names no root (rule 3), so the CLI attaches it per row by id. One path convention runs from the graph to the client; the index schema changes in the next release and clearhead.nvim joins `data_root` and `source_file` as it joined `charter_root`.
+- **Rows locate an entity from the data root.** Index and tree rows carry `source_file` exactly as `app:file` (`charters/next.actions`) and an absolute `data_root`, replacing `charter_root`. The graph names no root (rule 3), so the CLI attaches it per row by id. One path convention runs from the graph to the client.
 - **`@` gets a derived instant, `app:plannedFrom`:** the planned start's first instant in the viewer's zone, as `app:notBefore` and `app:lateFrom` are the window's. Views compare instants, never written values, and before this there was no instant for "planned for today".
 - **Row dates are as written.** `scheduled_at` is `app:plannedStart` and `due_date` is `app:due`: a date stays a date, so a client shows the deadline the file states. Views filter and sort on `app:plannedFrom` and `app:lateFrom`, the effective deadline, so an action can appear for an inherited deadline and carry no `due_date` of its own.
 - **Days end at the viewer's midnight.** `?END_OF_TODAY` and `?END_OF_WEEK` were computed in UTC, so for a viewer west of Greenwich "today" rolled over in the afternoon. They are now the viewer's next midnights, the zone the derived instants use.
-- **The plan queries wait for recurrence.** `all-plans`, `all-plans-simple`, `plans-with-contexts` and `read plans --format json-ld` read v4's Plan nodes, and the application graph does not define recurrence yet. They are retired, and the JSON-LD read fails with that reason, until `v5-fixture-gaps` brings recurrence into the graph; `read plans` lists plans natively meanwhile.
 
-What the move changed besides these, by following the specification: `overdue-tasks` means late (past `app:lateFrom`), not past the deadline's first instant; the agenda counts an inherited deadline, so the children of a parent due today appear; dependency views read `app:waitsOn`, which is the predecessors, the `~` sibling and the ancestors' waits. Three actions v4 reported as orphaned in the user workspace were a v4 projection gap; the app graph attaches them to their charters.
+Following the specification also settles: `overdue-tasks` means late (past `app:lateFrom`), not past the deadline's first instant; the agenda counts an inherited deadline, so the children of a parent due today appear; dependency views read `app:waitsOn`, which is the predecessors, the `~` sibling and the ancestors' waits.
 
-**Alternatives rejected:** keeping `charter_root` and translating `app:file` back to it in the CLI (two path conventions joined by a translation); comparing written values in SPARQL (`xsd:date`, floating and offset `xsd:dateTime` do not compare reliably); rows carrying instants (a date deadline of the 3rd would display as due the 4th); specifying recurrence before moving the queries (it would block the move on a design not yet made).
+**Alternatives rejected:** keeping `charter_root` and translating `app:file` back to it in the CLI (two path conventions joined by a translation); comparing written values in SPARQL (`xsd:date`, floating and offset `xsd:dateTime` do not compare reliably); rows carrying instants (a date deadline of the 3rd would display as due the 4th).
 
-**Trade-off accepted:** saved queries written against v4 stop matching and must be rewritten; plan listings in SPARQL are unavailable until recurrence is specified.
+**Trade-off accepted:** saved queries written against v4 stop matching and must be rewritten.
 
 ## Decision 52: A Time Is Kept as Written
 
-Decided 2026-10-04 by the human ("we always follow spec to keep behavior consistent"), from a property test that failed in the hour clocks go back. Core read every bound into an instant in the machine's zone and wrote back its wall-clock time, so `01:00` on that night could come back an hour off, and a written offset (`T09:00+02:00`) was rewritten as the formatting machine's local time. Both break the specification's rule that written values never depend on the machine (`ontology.md`), and `v5-projection` must emit times as written.
+Decided 2026-10-04 by the human ("we always follow spec to keep behavior consistent"), from a property test that failed in the hour clocks go back. Core read every bound into an instant in the machine's zone and wrote back its wall-clock time, so `01:00` on that night could come back an hour off, and a written offset (`T09:00+02:00`) was rewritten as the formatting machine's local time. Both break the specification's rule that written values never depend on the machine (`ontology.md`), and the graph projection must emit times as written.
 
 - **A bound is its written form:** a local date and time, the offset if the file wrote one, and the precision. It resolves to an instant only when asked, in the viewer's zone; the text is written back as read, so parsing and formatting round-trip exactly.
 - **A local time resolves as RFC 5545 §3.3.5 resolves one:** a time that occurs twice is its first occurrence; a time that does not occur is read with the offset before the gap (`02:30` becomes `03:30`). Calendar sync already follows RFC 5545, so the same text means the same instant on both sides.
@@ -646,7 +605,7 @@ Decided 2026-10-03 by the human, before Decision 46 was implemented. Decision 46
 - **`@` takes a time or an ISO 8601 interval**, as `:` does (Decision 48): `@2026-10-03T09:00/2026-10-03T09:30` plans a block, `@2026-10-03/2026-10-05` three whole days. A single value is the start: a date is an all-day event (Decision 47), a date and time is a point. Only the full `start/end` form, as for `:`.
 - **A date covers its day; a time is an instant** (amended the same day), for `@` and `:` alike. The range is half-open: `@2026-10-03/2026-10-05` ends at the start of the 6th, and `@…T09:00/…T09:30` ends at 09:30, thirty minutes, as RFC 5545 reads `DTEND`. For `:`, `…T17:00` is late from 17:00. This revises Decision 48's written precision for times: the same text must mean the same interval in both fields.
 - **Duration is derived**, never written: the length of the `@` range in whole minutes, rounded down. `app:durationMinutes` becomes a derived term, and its CCO measurement is unchanged, fed from the range. In the application graph the range is written as `app:plannedStart` and `app:plannedEnd` (`app:start` is renamed).
-- **No duration sigil.** `|` (Decision 46) is never introduced, `D` is retired, and E001 (a duration without a do-date) goes with it. The parser keeps reading `@… D60` for a while and the formatter writes it as a range (`@…T09:00 D15` becomes `@…T09:00/…T09:15`), so files migrate by formatting. A `D` on a date-only `@` cannot become a range and is dropped, leaving the whole day planned; no real file has one, and keeping it would leave a duration field in the model for that case alone.
+- **No duration sigil.** `|` (Decision 46) is never introduced, `D` is retired, and E001 (a duration without a do-date) goes with it.
 - **Calendar sync carries the block and nothing else**: VEVENT `DTSTART`/`DTEND`, VTODO `DTSTART`/`DURATION` (RFC 5545 forbids `DURATION` beside `DUE`). (Amended by Decision 55: VEVENT only.) RFC 5545 makes an all-day event's `DTEND` exclusive, which is this range's half-open end. The window (`:`) is not synchronized, and a VTODO's `DUE` is neither written nor read.
 - **W015 compares two ranges:** the `@` range must lie within the `:` window.
 - **Core has one interval type** with one reading of a bound and two of a single value: an end for `:`, a start for `@`.
@@ -659,12 +618,11 @@ Decided 2026-10-03 by the human, before Decision 46 was implemented. Decision 46
 
 ## Decision 50: The Ontology Folds Into the Specification
 
-Decided 2026-10-03 by the human. Grounding the domain needed no terms of our own: `ontology/v5/clearhead.ttl` imports CCO v2.2 and IAO and declares nothing, which is the sign the modelling was right, not a gap. With v4 retired, the ontology repository would hold only that import manifest, the imports, examples, competency queries, verify rules, `docs/domain.md` and, from `app-to-cco`, the mapping: no published name, and nothing that changes without a specification change beside it.
+Decided 2026-10-03 by the human. Grounding the domain needed no terms of our own: `ontology/v5/clearhead.ttl` imports CCO v2.2 and IAO and declares nothing, which is the sign the modelling was right, not a gap. With v4 retired, the ontology repository would hold only that import manifest, the imports, examples, competency queries, verify rules, `docs/domain.md` and the mapping: no published name, and nothing that changes without a specification change beside it.
 
 - **The ontology moves into `specifications/ontology/`**, merged with its history (`git subtree`), and the `ontology` submodule is removed. Its `docs/DECISIONS.md` moves with it.
-- **The mapping is written there from the start:** `app-to-cco` puts its CONSTRUCT in the specification, so a change to an application term and to its meaning is one commit in one repository.
+- **The mapping lives there too:** its CONSTRUCT is in the specification, so a change to an application term and to its meaning is one commit in one repository.
 - **The specification stays inert data.** The mapping is a query and the imports are data; ROBOT, HermiT and the verify rules keep running from the platform gate (`scripts/check-graph-shapes.py`), as they already do.
-- **Sequence:** after `retire-v4`, which deletes most of the repository, so little is left to move.
 
 **Revises** Decision 42 (shapes in the specification, meaning in the ontology): both now live in the specification. **Revises** Decision 45's "kept in the ontology repository" for the mapping; its trade-off, every term change landing in two repositories, goes away.
 
@@ -677,14 +635,10 @@ Decided 2026-10-03 by the human. Grounding the domain needed no terms of our own
 Decided 2026-10-02 by the human, after `clearhead.us` lapsed (expired 2026-07-23; pending delete as of 2026-10-02). Every IRI we had minted named a domain we no longer held, and anyone could register it. Amended 2026-10-03: the first draft put identifiers at w3id.org; once the only published names were one application vocabulary, the human chose a domain of our own.
 
 - **Identifiers live at `https://clearhead.dev/`**, registered 2026-10-03 through Cloudflare Registrar, keeping their paths: `app:` becomes `https://clearhead.dev/vocab/app/v1#`, the shapes `https://clearhead.dev/specifications/app-shapes`. Data never holds a hosting URL; the site resolves names to wherever their documentation lives. Renewal is the single point of failure, so the domain auto-renews on a card that will not lapse quietly, with the registrar lock on, and is registered for longer when renewal allows.
-- **Only the specification publishes.** It defines everything with a public name: the application vocabulary, the shapes and the JSON schemas, whose `$id`s move from raw GitHub URLs to `https://clearhead.dev/schemas/<tag>/<name>.schema.json` at the next release. The ontology declares no terms and publishes nothing (Decision 50). The CLI publishes nothing: publishing is a release concern of the repository that defines the names.
-- **The site is the specification.** `clearhead.dev` is an mdbook build of the specification's Markdown, deployed by Cloudflare Pages from the specification's `release` branch, with a `_redirects` file resolving vocabulary, version and schema paths. Releasing is publishing: tag `vX.Y.Z` on `main`, fast-forward `release` to it, and the site, vocabulary and schemas update together.
+- **Only the specification publishes.** It defines everything with a public name: the application vocabulary, the shapes and the JSON schemas, whose `$id`s are `https://clearhead.dev/schemas/<tag>/<name>.schema.json`. The ontology declares no terms and publishes nothing (Decision 50). The CLI publishes nothing: publishing is a release concern of the repository that defines the names.
+- **The site is the specification.** `clearhead.dev` is an mdbook build of the specification's Markdown, deployed from the specification's `release` branch as a Cloudflare Worker with static assets, with a `_redirects` file resolving vocabulary, version and schema paths. Releasing is publishing: tag `vX.Y.Z` on `main`, fast-forward `release` to it, and the site, vocabulary and schemas update together.
 - **A version path is a release.** `…/v1` resolves to the latest release of v1; `…/v1/<x.y.z>` to release `x.y.z` exactly; `main` (unreleased work) never. A breaking change to a vocabulary is a new major path (`v2`), not an edit under `v1`.
 - **Helper nodes are blank nodes.** A condition, measurement, bearer or act exists only as part of its owner, and nothing outside the graph refers to it, so it gets no name. This revises convention 6 of the CCO graph (helper IRIs from UUIDv5), whose reason, exports that diff cleanly, is now met by W3C RDF Dataset Canonicalization (RDFC-1.0): canonical exports are byte-stable, and fixtures compare by graph isomorphism. The mapping's CONSTRUCT mints blank nodes natively, so no IRI needs computing in SPARQL.
-- **Migration:** `app:`, the shapes and the examples move now, before anything is published under them. The v4 IRIs do not move: `retire-v4` removes them. The platform's dead `deploy-vocab.yml` (v4 era, never succeeded) and the untracked `book/` build go.
-
-> **Amended (deployment, 2026-10-05):** the site deploys as a Cloudflare Worker with static assets named `specifications`, the dashboard's default, not a Pages project; `_redirects` works the same. Cloudflare's build image has no mdbook, so the build runs the specification's `build-site` (a pinned, checksummed mdbook) rather than `mdbook build`. `clearhead.us` came back when the human moved the domains to a current card and also points at the site; no identifier uses it.
-
 **Alternatives rejected:** w3id.org permanent identifiers (built for this, but the human judged one application vocabulary too small for a shared community service, and it only redirects, so a host is needed anyway); Skolem IRIs under `…/genid/` (public names for implementation details nothing references); hashes SPARQL can compute dressed as UUIDs (breaks what `urn:uuid:` promises); an unregistered `urn:clearhead:` scheme (RFC 8141 requires registration); a deploy pipeline in the CLI (couples every user's binary to our hosting).
 
 **Trade-off accepted:** the names are only as durable as the domain's renewal; helper nodes cannot be referenced across graphs.
@@ -717,9 +671,6 @@ this separates "can't do this before" (the lower end of `:`) from "start doing a
 **Revises:** Decision 47's `@` reading ("not before the start of the 5th") and its "a datetime bound is that instant"; `specifications/action_file_format.md` Do/Due sections, where `@` is the lower bound and the range is inclusive; `specifications/ontology.md`, where `notBefore` derives from `@` and `@` maps to a not-before condition. `notBefore` becomes the latest lower bound of `:` over the action and its ancestors.
 
 **Syntax** (standards first): an ISO 8601 interval, `:2026-11-01/2026-12-15`; a single `:` value is still the deadline alone. Only the full `start/end` form: no `start/P2W` (Decision 46 chose minutes over ISO durations) and no abbreviated end. A lower bound with no deadline waits for a real case; ISO 8601-2's open interval, `:2026-11-01/..`, is the standard answer when one comes.
-
-**Open:** whether anything today hides actions until their `@`; if so, that behavior changes.
-
 ## Decision 47: A Date Means Any Time That Day
 
 Decided 2026-10-02 by the human. A bound written as a date, without a time, covers the whole day, as a calendar's all-day event does: `@2026-10-05` is "not before the start of the 5th", `:2026-10-05` is "by the end of the 5th". A datetime bound is that instant. The DSL needs no new syntax; a date and a datetime are already told apart as written. (Revised by Decision 48: `@` no longer bounds; a date-only `@` still means the whole day for placing it. A datetime bound is that instant only at full precision; otherwise it covers its written unit.)
@@ -813,9 +764,6 @@ languages); a static SCIP index (goes stale on every edit); loading code symbols
 into the RDF dataset (over-building). Semantic search of prose is a separate
 question, to be reopened only if `okf search` and `rg` measurably fail.
 
-**Not built yet:** the launcher script and the compact views are actions in the
-`support` charter.
-
 ---
 
 ## Decision 40: Document Identity Is Optional, Domain Identity Is Required
@@ -844,7 +792,7 @@ edit).
 **Trade-off:** until `normalize` runs, an id-less charter has a different
 identity each load. That only affects identity consumers such as query IRIs;
 the `charter-document-without-id` finding keeps it visible, and the user chooses
-when to stamp. Implementation plan: [crate-merge-and-charter-identity](history/crate-merge-and-charter-identity.md).
+when to stamp.
 
 ---
 
@@ -867,7 +815,6 @@ the reversible direction.
 **Supersedes** the earlier "LSP stays its own binary" line of the pure-core
 split. **Costs to plan for:** the nvim plugin's LSP `cmd`, and sparql reading the
 on-disk dataset while an LSP answers from unsaved buffers.
-Implementation plan: [crate-merge-and-charter-identity](history/crate-merge-and-charter-identity.md).
 
 ---
 
@@ -942,19 +889,14 @@ The plaintext workspace remains the only canonical write model. RDF is a **deter
 
 The canonical dataset is defined **engine-neutral**: named-graph identity (`urn:clearhead:workspace:<uuid>`), entity IRIs, the term cross-reference, datatypes, and determinism hold whether or not a SPARQL engine is installed. A single projection owns every ClearHead RDF statement, and **JSON-LD is a serialization of that one dataset**, not a parallel export path — this kills the drifting second serializer, the same anti-pattern Decision 32 rejected for CLI output. Local SPARQL is an *optional evaluator* over exactly that dataset: an in-memory, one-shot store, never a persistence, federation, or backend layer. A minimal build compiles no query engine.
 
-### Scope migrates faithfully; it does not expand
-
-The projection covers Charter, Plan, Action, Context, and Workspace. `Objective` is declared in the ontology-out seam (`ontology/v4/ONTOLOGY_OUT_CONTRACT.md`) but currently emits no triples; rather than silently omit it or grow new mapping mid-migration, it is recorded as **reserved-but-not-projected** — a tracked gap. The migration proves the existing surface moves faithfully before anything new is added.
-
 ### One authority for terms
 
 `ontology/v4/*` is the canonical source for vocabulary, schema, context, and shapes. Any `*.v4.*` files vendored inside an implementation (e.g. a graph module's `resources/`) are copies for offline stability, to be verified against the ontology repo and never forked from it. This keeps Decision 1's "loosely couple the ontology" posture: implementations *consume* the contract, they do not become a second one.
 
 ### Consequences
 
-- `specifications/ontology.md` now separates the normative **Canonical RDF Dataset** from the non-normative **Optional Local SPARQL Evaluation**; the old "RDF Graph Layer" framing (which described the Oxigraph runtime as the reference) is retired.
+- `specifications/ontology.md` separates the normative **Canonical RDF Dataset** from the non-normative **Optional Local SPARQL Evaluation**.
 - Client presentation (index/tree families, terminal tables, DOT, custom NDJSON) is not part of canonical publication and survives only where a demonstrated client still needs it.
-- graphd's retirement is a *consequence* of these replacements landing and being proven, not the first step.
 
 ## Decision 35: Source Trust Is a Capability
 
@@ -1009,17 +951,7 @@ Journal replay stays a `load_workspace` side effect deliberately: replaying a `.
 
 Everything else — orphaned `.tmp.*` staging files, sidecar entries whose action is gone — is **tidying**, and tidying is never a side effect of reading or diagnosing. Cleanup belongs to explicit, idempotent commands owned by each file surface. A future `doctor --fix` is sugar that *invokes those commands*; it does not grow fixing logic of its own. Doctor itself reads, always.
 
-### The check inventory (initial)
-
-Grounded in the 2026-07-04 survey of the workspace layer; the linter keeps intra-file validity, doctor owns cross-file coherence:
-
-- **Load integrity** — files that fail to parse or lose actions to syntax errors (today: stderr warning only; the query-system charter file dropped out silently until 2026-07-02)
-- **UUIDs** — duplicates within and across files (copy-pasted lines; the load path currently masks cross-file duplicates)
-- **References** — dangling predecessors (explicit UUID refs, unlike parents which cannot dangle by construction, Decision 33); unresolvable charter `parent:` aliases
-- **Aliases** — collisions (`name_to_alias` is last-writer-wins today)
-- **Sidecar ↔ actions** — orphaned sidecar entries; unparseable sidecar JSON; `external_schedule_id` pointing at a recurring Plan UID absent from `plans/`
-- **Calendar** — `plans/<slug>/` directories matching no charter (load currently invents an implicit charter instead of reporting)
-- **Durability residue** — a `.pending` journal present (report, do not replay); orphaned `.tmp.*` staging files
+The rules `doctor` checks are in [`doctor.md`](../specifications/doctor.md); the linter keeps intra-file validity, doctor owns cross-file coherence.
 
 ---
 
@@ -1042,9 +974,9 @@ Net: a full property-test *generator* over arbitrary `ActionList`s is over-scope
 
 ### Two concrete rulings
 
-**1. Context tags: comma is canonical; the parser recovers space form losslessly.** The formatter and grammar use the comma form (`+work,meeting,client`); the spec documented the space form (`+work +meeting +client`). Space form parses as separate context nodes, and the parser was *assigning* per node — silently keeping only the last tag (the multi-tag data-loss bug found by dogfooding 2026-07-02). Resolution: the formatter continues to emit the comma form as canonical, and the parser *collects* every context node rather than overwriting, so a spec-following hand-authored file is recovered without loss rather than corrupted. Be liberal in what you accept. (Implemented: parser append + regression test; spec aligned.)
+**1. Context tags: comma is canonical; the parser recovers space form losslessly.** The formatter and grammar use the comma form (`+work,meeting,client`); the spec documented the space form (`+work +meeting +client`). Space form parses as separate context nodes, and the parser was *assigning* per node — silently keeping only the last tag (the multi-tag data-loss bug found by dogfooding 2026-07-02). Resolution: the formatter continues to emit the comma form as canonical, and the parser *collects* every context node rather than overwriting, so a spec-following hand-authored file is recovered without loss rather than corrupted. Be liberal in what you accept.
 
-**2. Reserved characters in freeform fields require explicit escaping.** `$ # + < *` etc. carry syntactic meaning. If a title genuinely needs one (`save $500`, `PR #42`), the human escapes it, and the *formatter* is obligated to escape on write so its own output always round-trips — escaping is a write-side discipline, never a read-side heuristic that guesses intent. An *unescaped* reserved char in hand-authored text is a **lint warning**, not a parse error and not a test failure (again: live buffer, Decision 6). Status: **decided, not yet implemented** — escaping is currently absent from all three layers (formatter writes names raw, parser does not unescape, grammar has no escape rule). This spawns a coordinated grammar + parser + formatter action; the targeted round-trip tests land with it, since escape/unescape survival through Topiary is precisely the artifact-agreement residue worth testing.
+**2. Reserved characters in freeform fields require explicit escaping.** `$ # + < *` etc. carry syntactic meaning. If a title genuinely needs one (`save $500`, `PR #42`), the human escapes it, and the *formatter* is obligated to escape on write so its own output always round-trips — escaping is a write-side discipline, never a read-side heuristic that guesses intent. An *unescaped* reserved char in hand-authored text is a **lint warning**, not a parse error and not a test failure (again: live buffer, Decision 6).
 
 ---
 
@@ -1205,10 +1137,6 @@ in addition, they need to be only a single level as many applications assume all
 
 to do this, we will extend the reference syntax to allow an alternative for the `/` delimiter which may be something like `-` so that we can have the syntax represented within the structure itself rather than needing to make an explicit sidecar since we want to just conform to convention
 
-### Breaking Changes
-
-This means we will be going back on the placement decision from earlier and we are going to start working that into the various layers so that we are doing what is necessary to get this all working
-
 ## Decision 25: Replacing Planned Act with Action
 
 We have been struggling with this distinction for awhile and ontologically the problem is that planned acts MUST have a plan as they are instance of that plan. by contrast our actions may have a single due date, or no due date at all, meaning they have no plan associated with them.
@@ -1338,8 +1266,6 @@ This does a few things:
 - The CRDT will operate on the on-disk files as a secondary source of truth when enabled, but the files should be able to live on their own
 - the CRDT server will need to be able to read the workspace files but that seems fine overall and it makes things easier to structure our work
 
-So we are going to take some work of simplifying the CLI and LSP to make that experience really tight, with plans for the sync server to be something that we do in JS later
-
 2026-11-14 (Darrion, in talk with the facilitator): the same holds for a database. A SQLite-centric core was considered as a way to drop the workspace, filesystem, doctor and archive machinery, and declined: the files would become projections with little reason to exist. SQLite as a query index beside the files (in place of oxigraph, Decision 18) is a separate question and still open.
 
 ## Decision 18: RDF Store
@@ -1395,12 +1321,6 @@ The CRDT sync layer sits *above* this trait. A sync server uses a `WorkspaceStor
    - Rejected: Extra crate when a feature flag in core achieves the same thing
 3. **Keep workspace logic in CLI only:** Sync server imports CLI as library
    - Rejected: CLI has interactive/display concerns that don't belong in a sync daemon
-
-### Implementation
-
-- `clearhead-core/src/store.rs` — trait definition, `ObjectiveRef`, `DiscoveredCharter`, `InMemoryStore`
-- Phase 2 (future): `FsWorkspaceStore` behind `fs` feature flag
-- Phase 3 (future): CLI refactored to use trait instead of direct filesystem calls
 
 ## Decision 16: Decoupling LSP from CRDT Sync
 
@@ -1472,11 +1392,6 @@ The sync architecture already establishes the CRDT as the source of truth and th
 - Requires defining a patch vocabulary (domain operations)
 - Requires tracking a "base" view for clean patch derivation from saved text
 - Some remote updates will not be visible until the next intentional apply
-
-### Specification Implications (High Level)
-
-- Sync spec should explicitly describe *semantic patching* and *projection gating* as core strategies for multi-device stability.
-- Observability spec should include events that explain patch derivation/application and sync sessions, while remaining non-authoritative.
 
 ## Decision 14: Archiving Actions
 
