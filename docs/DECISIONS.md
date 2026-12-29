@@ -6,9 +6,67 @@ status: stable
 generated: { by: human:Darrion, at: 2025-11-01 }
 ---
 
-**Last Updated:** December 18th 2026 **Status:** Living Document
+**Last Updated:** December 29th 2026 **Status:** Living Document
 
 This document records decisions that bind more than one repository: the specification, repository topology, and shared tooling. A decision only one repository must honor lives in that repository's `docs/DECISIONS.md` (see [Where knowledge lives](CONTRIBUTING.md#where-knowledge-lives)). Some older entries below predate that split. Each decision includes context, rationale, alternatives considered, and trade-offs.
+
+---
+
+## Decision 79: A UUID Identifies Everywhere; the Workspaces in View Resolve It
+
+Decided by Darrion on 2026-12-29, asking whether the focus stop hook should find an action's workspace from its UUID
+alone: "is the separation again a feature not a bug? because in order for you to be able to search any uuid possible,
+you need to SEE every uuid possible and be able to query it and this situation started so i didnt need to do some funky
+search through the computer for workspace folders".
+
+- **Identity is global.** An entity's IRI is `urn:uuid:<id>`, with no workspace in it (`ontology.md`, IRIs).
+- **Resolution is scoped.** A reference resolves only among the workspaces in view: the current one and its
+  `additional_workspaces` (`workspace.md`, Query Scope). Nothing searches the machine for workspaces, and the graph
+  carries no storage facts (`ontology.md`).
+- **A caller outside every workspace supplies the scope.** The focus hook carries the workspace with the session, from
+  start (nvim knows the buffer's file) to stop. Darrion chose to carry it "for now"; the facilitator recommends the root
+  path over `workspace_name`, since a name only resolves among the workspaces already in view.
+
+**Consequence:** `workspace.md` Query Scope states the rule in one sentence. Before, it had to be read out of
+`ontology.md` and `workspace.md` together.
+
+**Alternative rejected:** a machine-wide list of workspaces (a global `additional_workspaces`), so any UUID resolves from
+anywhere. It needs a registry kept up to date, or a crawl, and one key would then mean two things: what exists on this
+machine, and what this project sees (platform sees its submodules; a submodule sees less, by design). How the two could
+relate is left open as `=workspace-scope-layers`.
+
+**Trade-off accepted:** an action moved to another workspace breaks a path carried for it; that is rare, and it fails
+loudly.
+
+---
+
+## Decision 78: The Language Server Is the Shared Editor Layer; Hints Signal and Hover Reads
+
+Decided by Darrion on 2026-12-29 with the facilitator, while starting LSP hover for notes (`=notes-render`): "this is a
+great usecase for inlay hints to be used and then yes the tooltip can be an overlay with headers for dates and a
+message, allowing it to be a system layer on top of our api while ALSO taking away the need from the editor", and "i
+like the idea of having the lsp be relatively powerful so we can leverage this over several tools".
+
+- **Hover shows the entity the token under the cursor names.** A predecessor reference, or `*` when present, names
+  another entity; anything else on an action line names that action. No sigil is added for structure: in the file the
+  parent sits above and the children below, and where an action is off-screen (a referenced one) its card carries it.
+- **An inlay hint signals notes**, only on an action that has some. Its tooltip holds the notes as Markdown: VS Code
+  shows it, and nvim, which draws no hint tooltips, reads the same Markdown through hover.
+- **Writing a note stays a client command** (`jot`), since a server cannot prompt for text.
+- **Notes are rendered as Markdown once, in Core,** for hover and the tooltip; editors stop rendering notes themselves.
+- **No code lens for notes.** A lens is for a verb with an effect outside the text, like running a test: reading notes
+  would duplicate hover, and VS Code gives each lens a line above the action. A change of state is an edit at the
+  cursor, so it is a code action, which can also list each target state and a follow-up.
+- **The language server is a frontend over `clearhead_core`, like the CLI** (Decision 67): its features call Core and
+  hold no logic of their own, so every editor gets them.
+
+**Consequence:** the nvim notes renderer (`notes.lua`) goes once hover shows notes, and the plugin enables inlay hints
+for actions buffers.
+
+**Alternatives rejected:** a code lens with the note count (duplicates hover, costs a line per action in VS Code); an
+nvim extmark that counts notes (nvim only).
+
+**Trade-off accepted:** a user who turns inlay hints off loses the signal, and nvim users get no tooltip preview.
 
 ---
 
