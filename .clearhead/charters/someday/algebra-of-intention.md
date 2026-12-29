@@ -1,6 +1,7 @@
 ---
 id: 01a26dc7-a78f-767a-9c95-f86a38256f47
 alias: algebra-of-intention
+parent: someday
 state: New
 description: Semantic motions for intention management, a small set of composable operations over the ontology with laws checked by property tests
 ---

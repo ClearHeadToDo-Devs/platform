@@ -11,9 +11,10 @@ This folder holds charters that are **bets, not commitments**. Each one came out
 
 ## Semantics
 
-- A someday charter is a **README only** — deliberately no `next.actions`. Someday items are not next actions (the GTD distinction is the point), and keeping them action-less keeps `read` output and agenda queries honest. Each README ends with a "first actions on promotion" section; when a charter is promoted, that prose becomes its real `next.actions`.
+- A someday charter is a **plain charter file** in this folder, `someday/<alias>.md`, with `parent: someday` in its frontmatter. It needs no folder of its own.
+- It **may hold actions**, in `someday/<alias>.actions`, when there is something concrete to keep. The charter stays `New`, so they are not up for engagement until it is promoted. Otherwise a "first actions on promotion" section in the charter is enough.
 - Each charter names its **promotion trigger** — the observable condition under which the bet should convert to active work. Triggers make the review cheap: scan the folder, check the triggers, promote or leave.
-- Promotion = move the directory up to `.clearhead/charters/` and write the actions file. History stays in git.
+- Promotion = move the charter's files up to `.clearhead/charters/` and write its first actions. History stays in git.
 
 ## Current bets
 
