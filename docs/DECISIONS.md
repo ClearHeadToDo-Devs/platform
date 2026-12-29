@@ -12,6 +12,32 @@ This document records decisions that bind more than one repository: the specific
 
 ---
 
+## Decision 80: Checks for Coherence Are Opt-In; Participation Is Never Assumed
+
+Decided by Darrion on 2026-12-29, after asking whether a central database should replace the files to keep the data
+sound. The files stay the authority (Decision 19); this settles where their mess has to stop.
+
+- **A working copy may be messy.** Hand edits are accepted as they come, and `doctor` reports on them (Decision 34).
+- **The gate refuses only a change that adds a `doctor` Error.** Errors already there are reported, never blocking, so
+  a workspace in a bad state can be fixed gradually. Warnings and Info never block.
+- **Enforcing it is each repo's choice.** ClearHead ships the check and turns it on for no one: "this would be an opt-in
+  feature that someone knowingly puts into their pipelines".
+- **Platform and its submodules opt in,** "because this is literally the site of its invention".
+- **No commit has to have an action.** Coherence asks only those who change `.clearhead/` not to break it. Participation
+  (every change links to an action) asks everyone to know ClearHead, so it is a separate choice and no default.
+
+**Alternatives rejected:** a database as the authority (it gives up plain-editor writes, and merged branches would still
+need checking); refusing every commit while any Error exists (one old Error blocks unrelated work, and its own partial
+fix); requiring an action per commit ("that may even force US to contort ourselves into making contrived actions just so
+we can check them off in the same commit").
+
+**Trade-off accepted:** debt can build up as warnings, and small changes leave no trace in ClearHead beyond Git's.
+
+**Left open:** how a reference to an action in a workspace out of view is reported (Decision 79 scopes resolution), and
+whether the gate also runs in CI or only in local hooks.
+
+---
+
 ## Decision 79: A UUID Identifies Everywhere; the Workspaces in View Resolve It
 
 Decided by Darrion on 2026-12-29, asking whether the focus stop hook should find an action's workspace from its UUID
