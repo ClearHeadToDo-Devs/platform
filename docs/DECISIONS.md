@@ -10,6 +10,8 @@ generated: { by: human:Darrion, at: 2025-11-01 }
 
 This document records decisions that bind more than one repository: the specification, repository topology, and shared tooling. A decision only one repository must honor lives in that repository's `docs/DECISIONS.md` (see [Where knowledge lives](CONTRIBUTING.md#where-knowledge-lives)). Some older entries below predate that split. Each decision includes context, rationale, alternatives considered, and trade-offs. It leaves out the rollout (order of work, action aliases, what is built so far), which belongs in a charter or action; write a new entry to this rule, not by copying an older one.
 
+Other files cite decisions by number, so a decision keeps its number, heading and text. When a later one changes it, a line under its heading says so: **Overruled by**, **Partly overruled by** (with what still holds), or **Cancelled** (dropped, with nothing in its place). The line always links the decision that overruled it or, when there is none, gives the reason. A new decision that overrules an old one adds that line in the same commit.
+
 ---
 
 ## Decision 80: Checks for Coherence Are Opt-In; Participation Is Never Assumed
@@ -278,15 +280,20 @@ overrides a built-in of the same name.
 
 ## Decision 70: An Area of Focus Is an Objective That Is Maintained
 
+> **Partly overruled by Decision [71](#decision-71-process-lives-at-the-reporting-level):** whether a charter lacks an objective, or a `New` charter holds open actions, is a process report and not a `doctor` rule. An area as a maintained objective still holds.
+
 Decided by Darrion on 2026-12-07, in conversation with the facilitator. An area of focus (car, health, a product) is
 an objective file whose state is kept up rather than reached once, as ontology Decision 2 already allows ("achieved
 once or maintained"). Areas get no document type, config list or tag of their own. A charter that serves an area
 names it in `objectives:`, and narrower objectives sit under it as sub-objectives. This settles the question
 Decision 43 left open.
 
-**Consequence:** a charter that names no objective is not at fault (the inbox and someday-maybe have none by design),
-and open actions under a `New` charter are planning. Whether either is worth showing is a process report, not a
-`doctor` rule (Decision 71).
+**Consequence:** `doctor` reports a charter that names no objective as information, not a warning (the inbox and
+someday-maybe have none by design), and does the same for a `New` charter holding open actions; an in-progress
+action under a `New` charter stays a warning (process.md).
+
+**Amended 2026-12-08:** a `New` charter's actions that are not in progress get no finding at all; that is
+planning. Both remaining checks are process, so under Decision 71 they become reports rather than `doctor` rules.
 
 **Alternatives rejected:** areas as a workspace config list that charters and objectives reference (a second list
 beside `objectives/` saying the same thing); areas as contexts (Decision 43).
@@ -453,6 +460,8 @@ Decided by Darrion on 2026-11-09, in a facilitator session. Amends Decision 60's
 
 ## Decision 60: Clients Reach Core Through the CLI's Schema'd JSON
 
+> **Partly overruled by Decision [61](#decision-61-the-cli-prints-the-specifications-shapes-its-own-shapes-live-with-it):** a shape only the CLI has keeps its schema in the CLI's repository. Clients still depend on schema'd JSON, not on text.
+
 Decided by Darrion on 2026-11-06, in a facilitator session, after asking whether clearhead.nvim should bind to Core in process (mlua).
 
 - **Clients depend on data, not on CLI text.** "its more about making sure the json format is consistent with schemas so that the plugin can work through data rather than strings which is fine because nvim reads that natively as will any other tool". Every CLI output a client reads has a JSON form with a schema in `specifications/schemas`, checked by `spec_conformance`; human-facing text stays free to change.
@@ -494,6 +503,8 @@ Decided by Darrion on 2026-11-01: the plain verb is not the batch command the sp
 
 ## Decision 57: Habits Live in Their Own Actions File
 
+> **Partly overruled by Decision [73](#decision-73-a-new-uid-is-a-new-event):** a new UID is a new event, so nothing is held or linked. The rest stands.
+
 Decided 2026-10-24 and 2026-10-25 by the human, amending Decision 56. Decision 56 kept a Habit as a recurring VEVENT in its charter's `plans/` vdir, so one folder held two kinds of data: Habits, which are the truth and generate Actions, and one-off events, which are projections of Actions. yapdm, after it, concluded that text stays the truth and standard formats are projections of it. This applies that to Habits, so the calendar becomes an integration point rather than the root.
 
 - **A charter's Habits live in `<charter>.habits.actions`,** beside `<charter>.actions` and `<charter>.completed.actions`, in the actions syntax. A Habit is a top-level line with a recurrence. Its template is either its children or a `template: <name>` line in its description, the binding any event carries (`template-binding-home`, 2026-10-16), and it is stamped beneath each occurrence as a named template is today (`process.md`). A Habit with both draws a lint warning, and its children win. "Subactions do not recur" (Decision 55) stays true of the calendar, where only the Habit's own line appears.
@@ -503,7 +514,7 @@ Decided 2026-10-24 and 2026-10-25 by the human, amending Decision 56. Decision 5
 - **A Habit's own state is the whole Habit.** `[ ]` is active; `[x]` means it is completed in total, and no further occurrences are made.
 - **The calendar is a projection, editable both ways.** The `plans/` vdir is generated: each Habit as a recurring `VEVENT`, each one-off `@` block as before (Decision 51). A calendar edit comes back through the same field-wise three-way merge as one-off blocks (Decision 55): a series edit (time or rule) to the Habit's line, and a single-occurrence edit (a `RECURRENCE-ID` override) to that occurrence's Action, as `ics_schedule_spec.md` already specifies for occurrences. Sharing a calendar with other people needs nothing new here: the vdir is the complete integration boundary, so who else edits a collection is the transport's configuration (vdirsyncer, CalDAV), not ClearHead's.
 - **What the actions syntax cannot hold goes in a sidecar.** `RDATE`, `EXDATE`, a time value's frame (`TZID`, floating, all-day) and a single-occurrence override whose Action does not exist yet are kept in the Habit's sidecar, as an Action's sidecar keeps its Plan link, or in the charter's sidecar, so regenerating the projection loses nothing.
-- **A calendar kind change still goes through Decision 56's proposal.** Accepting one-off → recurring keeps the Action's native UUID as the Habit's id, just as a text move does; this amends Decision 56's deletion of the old Action. The old Action does not remain alongside the Habit, and the first occurrence gets its own derived id, not the old Action's id. Native identity is not the transport's UID (`ics_schedule_spec.md`, One-off Plans): when a client replaces the UID, the event is a new event ([Decision 73](#decision-73-a-new-uid-is-a-new-event)). Accepting recurring → one-off ends the Habit, and the newest open occurrence keeps its id and becomes the one-off Action; any older open occurrences stay open, to be completed or cancelled by hand.
+- **A calendar kind change still goes through Decision 56's proposal.** Darrion decided on 2026-10-25 that accepting one-off → recurring keeps the Action's native UUID as the Habit's id where the relationship can be established, just as a text move does; this amends Decision 56's deletion of the old Action in favor of retaining its identity as the Habit. The old Action does not remain alongside the Habit, and the first occurrence gets its own derived id, not the old Action's id. Native identity is not the transport's UID (`ics_schedule_spec.md`, One-off Plans): a server or client may replace that UID. DAVx5 does so on 'does not repeat' and on a 'this and following' split. Darrion decided on 2026-10-25: 'confirm the link myself, ambiguous ones wait'. After a UID replacement, native identity is retained only through a link the user explicitly confirms, never through automatic matching. Sync presents the link for confirmation at arrival; an ambiguous relationship stays unresolved and is asked about again on the next sync, as with Decision 56's defer. Darrion further decided on 2026-10-25: 'sure lets hold because yea mistakes are expensive'. An event that looks like a UID replacement but has no plausible candidate is held until the user supplies a link by hand; sync does not create a new entity for it. Doctor reports relationships still held, and its `--fix` invokes the same explicit link operation as sync rather than merging native identities. [Decision 73](#decision-73-a-new-uid-is-a-new-event) withdrew this hold and link on 2026-12-15: a new UID is a new event. Accepting recurring → one-off ends the Habit, and the newest open occurrence keeps its id and becomes the one-off Action; any older open occurrences stay open, to be completed or cancelled by hand.
 - **A kind change made in text is a move:** a one-off becomes a Habit by moving its line into the habits file and adding `R:`, and stops being one the same way. Darrion clarified on 2026-10-25 that the moved line keeps its UUID: the retained identity lets ClearHead recognize that the existing event became recurring. The old Action does not remain alongside the Habit, and occurrences still get their own derived ids; this is not adopting the old Action as an occurrence.
 
 **Left open:** pausing a Habit; Decision 56's open question about clients that drop a series' recurrence.
@@ -513,6 +524,8 @@ Decided 2026-10-24 and 2026-10-25 by the human, amending Decision 56. Decision 5
 **Trade-off accepted:** every reader of `*.actions` files must learn the `.habits.actions` suffix, as it knows `.completed.actions`. Recurrence syntax comes back into the grammar that Decision 21 took it out of. Decision 56's event-derived Habit id is retired.
 
 ## Decision 56: Recurring Plans Are Habits
+
+> **Partly overruled by Decision [57](#decision-57-habits-live-in-their-own-actions-file):** a Habit lives in its own actions file, not as a calendar event; its id is its line's UUID, and missed occurrences stay open. What a Habit is, and proposing a kind change rather than applying it, still hold.
 
 Decided 2026-10-11 by the human. A recurring Plan already roots its occurrences: it is scoped to a charter, each occurrence's Action identity derives from its UID and slot, and it may name a template. What it lacked was a name and a place in the domain. The specification says "`RRULE` changes cardinality, not domain type", and the application graph leaves "the recurring plan itself and its rule" unspecified (Decision 53 retired the plan queries until it is). A Habit is that thing, named.
 
@@ -534,6 +547,8 @@ Decided 2026-10-11 by the human. A recurring Plan already roots its occurrences:
 **Trade-off accepted:** "Habit" is broader than its everyday sense: rent sits beside exercise. "Plan" survives only as a word for the calendar layer. A recurrence edit made on the calendar does not take effect in ClearHead until it is accepted.
 
 ## Decision 55: The Calendar Shows Set-Aside Time; VTODO Sync Is Retired
+
+> **Partly overruled by Decision [57](#decision-57-habits-live-in-their-own-actions-file):** missed occurrences stay open, rather than one live occurrence per Plan. VEVENT only, and VTODO sync retired, still hold.
 
 Decided 2026-10-07 by the human, after running the VTODO profile against mobile task clients. It worked: a task edited on the phone came back to its Action. It also felt janky, and the jank came from the model rather than from any one client:
 
@@ -558,6 +573,8 @@ VTODO is an interchange format for scheduled, assignable tasks, and it does that
 **Trade-off accepted:** work can no longer be completed or reprioritized from a phone; a phone can still move, rename and describe a planned block.
 
 ## Decision 54: Implementations Rely Only on Published, Pinned Releases
+
+> **Partly overruled by Decision [62](#decision-62-core-conformance-follows-the-core-version):** Core's grammar and specification need not equal the platform's pins. Relying only on published releases still holds.
 
 Decided 2026-10-05 by the human, while making the CLI installable with `cargo binstall`. Inside the platform, Core had quietly built against whatever the grammar and specification submodules held: a `[patch]` redirected the grammar, and tests read the spec from a sibling directory. Neither was visible outside the platform, and both broke Core's own CI for at least its last 100 runs.
 
@@ -599,6 +616,8 @@ Decided 2026-10-04 by the human ("we always follow spec to keep behavior consist
 **Trade-off accepted:** a floating time in the hour that occurs twice can only name its first occurrence; to mean the second, write the offset.
 
 ## Decision 51: Intent Is a Range; Duration Is Derived
+
+> **Partly overruled by Decision [55](#decision-55-the-calendar-shows-set-aside-time-vtodo-sync-is-retired):** the calendar carries VEVENT only, so the VTODO parts are gone. The time model stands.
 
 Decided 2026-10-03 by the human, before Decision 46 was implemented. Decision 46 made duration a field of its own (`|30`) so undated work could answer "what fits in thirty minutes?"; the human does not work that way, and a range on `@` says when and how long in one value.
 
@@ -645,6 +664,8 @@ Decided 2026-10-02 by the human, after `clearhead.us` lapsed (expired 2026-07-23
 
 ## Decision 48: Due Dates Can Contain Ranges
 
+> **Partly overruled by Decision [51](#decision-51-intent-is-a-range-duration-is-derived):** a time is an instant, not its written minute, and the planned block is the `@` range rather than `@` plus `|`. `:` as the window and `@` as intention still hold.
+
 Decided 2026-10-02 by the human, from the open-enrollment case: preparing for enrollment (classes, comparing plans) can happen any time, but submitting cannot happen before enrollment opens.
 
 we are going to expand the structure of the due date and the meaning, like the start date it can be a range of time/days and this range will represent the valid range of time when an action can be done.
@@ -673,6 +694,8 @@ this separates "can't do this before" (the lower end of `:`) from "start doing a
 **Syntax** (standards first): an ISO 8601 interval, `:2026-11-01/2026-12-15`; a single `:` value is still the deadline alone. Only the full `start/end` form: no `start/P2W` (Decision 46 chose minutes over ISO durations) and no abbreviated end. A lower bound with no deadline waits for a real case; ISO 8601-2's open interval, `:2026-11-01/..`, is the standard answer when one comes.
 ## Decision 47: A Date Means Any Time That Day
 
+> **Partly overruled by Decisions [48](#decision-48-due-dates-can-contain-ranges) and [51](#decision-51-intent-is-a-range-duration-is-derived):** `@` is intention and bounds nothing, and a time is an instant. A date covering its whole day still holds.
+
 Decided 2026-10-02 by the human. A bound written as a date, without a time, covers the whole day, as a calendar's all-day event does: `@2026-10-05` is "not before the start of the 5th", `:2026-10-05` is "by the end of the 5th". A datetime bound is that instant. The DSL needs no new syntax; a date and a datetime are already told apart as written. (Revised by Decision 48: `@` no longer bounds; a date-only `@` still means the whole day for placing it. A datetime bound is that instant only at full precision; otherwise it covers its written unit.)
 
 **Consequence for calendar sync:** a date-only `@` places an all-day event; a duration on it stays on the action, since RFC 5545 sizes a date-valued start only in whole days.
@@ -682,6 +705,8 @@ Decided 2026-10-02 by the human. A bound written as a date, without a time, cove
 **Alternatives rejected:** a date as midnight (makes `:2026-10-05` due at the day's first instant, which no one means); times as written only (every query branches on datatype and zone, and engines diverge).
 
 ## Decision 46: Duration Is How Long the Work Takes, Not When
+
+> **Overruled by Decision [51](#decision-51-intent-is-a-range-duration-is-derived):** duration is the length of the `@` range; there is no duration field and no `|`.
 
 Decided 2026-10-02 by the human, while settling the time model for the application vocabulary. Until now the grammar bound `D` to a date (`@… D60`, also `:… D60`), lint E001 refused a duration without a do-date, and the spec's field order omitted `D`.
 
@@ -695,6 +720,8 @@ Decided 2026-10-02 by the human, while settling the time model for the applicati
 
 ## Decision 45: The Application Vocabulary Is the Graph; CCO Is Its Meaning
 
+> **Partly overruled by Decisions [49](#decision-49-identifiers-live-at-clearheaddev-helper-nodes-are-blank) and [50](#decision-50-the-ontology-folds-into-the-specification):** the vocabulary lives at `clearhead.dev`, and the mapping lives in the specification. The application graph as the queried graph still holds.
+
 Decided 2026-10-02 by the human, after a spike rewrote three real queries (for-human, agenda, unscheduled) three ways with identical answers: today's v4, raw CCO, and a CCO-derived convenience view. Lines without comments, v4 / CCO / view: 12/27/6, 48/55/17, 50/53/17. Supersedes Decision 43's "Core emits the grounded ontology directly" and, for the application graph only, Decision 44's "no storage facts".
 
 - **Core publishes a ClearHead application vocabulary**, `app:` (`https://clearhead.us/vocab/app/v1#`, named by the human the same day; it absorbs the retired `ws:` terms), owned by the specification beside the JSON schemas and SHACL shapes. It is what people, agents and saved queries query, and what `export` writes by default. It is coupled to our specifications and decisions on purpose, file and line included; if another backend arrives, those properties become optional.
@@ -706,6 +733,8 @@ Decided 2026-10-02 by the human, after a spike rewrote three real queries (for-h
 **Trade-off accepted:** ClearHead owns a vocabulary again, bounded by the rule that it means only what its mapping says; the ontology repository now names the specification's term IRIs, so a change to an application term lands in the specification first and its mapping second.
 
 ## Decision 44: The Graph Holds the Work, Not Where It Is Kept
+
+> **Partly overruled by Decision [45](#decision-45-the-application-vocabulary-is-the-graph-cco-is-its-meaning):** the application graph does carry file and line. The CCO meaning still carries no storage facts.
 
 Decided 2026-10-01 by the human, while drafting the mapping in `specifications/ontology.md`.
 
@@ -719,6 +748,8 @@ Decided 2026-10-01 by the human, while drafting the mapping in `specifications/o
 
 ## Decision 43: Core Emits the Grounded Ontology
 
+> **Partly overruled by Decision [45](#decision-45-the-application-vocabulary-is-the-graph-cco-is-its-meaning):** Core emits the application vocabulary, and CCO is its mapped meaning. Contexts as an open set, and objectives as files, still hold.
+
 Decided 2026-10-01 by the human. The specification represents the domain exactly as the ontology grounds it (`ontology/docs/domain.md`): CCO v2.2 and IAO terms, nothing of ClearHead's own. Core is the adherent that matters: it projects every workspace straight to that graph, and that projection is the core code change. The specification states the mapping from each DSL, charter and objective field to its pattern, with SHACL shapes for the output (Decision 42); the CLI's saved queries move to the new graph with their row shapes unchanged; the v4 namespace is retired.
 
 - A plus-tag is a context: a condition on where, with what or by whom an action can be done. The set is open; any tag the user writes is a context. Areas of focus are not contexts (Decision 70: an area is a maintained objective).
@@ -729,6 +760,8 @@ Decided 2026-10-01 by the human. The specification represents the domain exactly
 **Trade-off accepted:** the graph is wordy (an action with a priority, a context and an energy is about a dozen triples) and saved queries grow to match. The JSON-LD context stops being a contract, since it cannot create the extra nodes; JSON-LD is serialized from the graph instead.
 
 ## Decision 42: Shapes Belong to the Specification, Meaning to the Ontology
+
+> **Partly overruled by Decision [50](#decision-50-the-ontology-folds-into-the-specification):** the ontology lives in the specification repository too. Shapes as a data contract still holds.
 
 Decided 2026-09-30. SHACL shapes and the JSON-LD context are a data contract, so they live in `specifications/schemas` beside the JSON schemas. The ontology repository holds only meaning (its own decisions are in `ontology/docs/DECISIONS.md`). Core implements the projection and tests its output against the specification's shapes, as it already does for the JSON schemas.
 
@@ -820,6 +853,8 @@ on-disk dataset while an LSP answers from unsaved buffers.
 
 ## Decision 38: Core Decides; Adapters Observe and Deliver
 
+> **Partly overruled by Decision [39](#decision-39-one-binary-two-crates):** the native adapter is a module of the CLI's crate, not a `clearhead-workspace-fs` crate. The boundary stands.
+
 The pure-Core split established one host-neutral semantic implementation for
 native and future WebAssembly clients. `clearhead_core` owns the domain model,
 representation codecs, reference and reconciliation policy, RDF publication,
@@ -880,6 +915,8 @@ The cost is a bounded, one-time build-infra tax on the WASM host, versus an unbo
 ---
 
 ## Decision 36: RDF Is Publication, Not a Backend
+
+> **Partly overruled by Decisions [45](#decision-45-the-application-vocabulary-is-the-graph-cco-is-its-meaning) and [50](#decision-50-the-ontology-folds-into-the-specification):** terms come from the specification's `app:` vocabulary, not `ontology/v4`. RDF as a one-way publication with an optional engine still holds.
 
 The extraction of `clearhead-graphd` left one query runtime looking like the platform's graph backend, entangling several distinct concerns behind a single subprocess: the canonical DomainModel-to-RDF mapping, a *second* hand-built JSON-LD serializer, an ephemeral Oxigraph store, saved-query families, shape validation, and terminal/DOT rendering. This decision draws the boundary the RDF publication charter needed before any code moved — closed and archived at [`.clearhead/archive/01a01833-3f9d-7b03-b0c7-8701aa1517df.md`](../.clearhead/archive/01a01833-3f9d-7b03-b0c7-8701aa1517df.md).
 
@@ -1005,6 +1042,8 @@ Consumers pay a slightly heavier default payload and a longer `jq` path in excha
 
 ## Decision 31: Plans-vdir synchronization boundary
 
+> **Partly overruled by Decision [55](#decision-55-the-calendar-shows-set-aside-time-vtodo-sync-is-retired):** ClearHead writes VEVENT, not VTODO, and `STATUS`, `PRIORITY` and `CATEGORIES` are not synchronized. The vdir as the whole boundary, and the three-way merge, still hold.
+
 ClearHead integrates with one iCalendar vdir per workspace, at `<data_root>/plans/`; its location is not configurable (the `plan_path` setting was removed 2026-09-24 because a vdir shared across workspaces quarantines the other workspaces' collections). The filesystem is the complete boundary. A CalDAV server, vdirsyncer, Syncthing, Git, mounted storage, or no transport may sit behind it; core and the CLI have no account, server, href, ETag, or vendor-property concepts.
 
 ClearHead authors VTODO only: RRULE-bearing VTODOs are recurring Plan masters and standalone VTODOs project Actions. Other iCalendar component types are outside the ClearHead projection. There is no legacy Plan compatibility, alternate import, or migration command; during pre-release development, existing files are fixed directly.
@@ -1067,6 +1106,8 @@ from a filesystem perspective this allows us to pull multiple workspaces and hav
 but basically there will be a 1-1 relationship between workspaces and their graphs with the ability to move between the workspaces as needed and with the ability to actually do this work using sparql queries entirely
 
 ## Decisions 27: Upcoming Actions
+
+> **Overruled by Decision [57](#decision-57-habits-live-in-their-own-actions-file):** an occurrence is added when its slot arrives, so there is no `.upcoming.actions` file and no instance count.
 
 In orde to make structure of time easier to see in the files we want to support the introduction of `<charter>.upcoming.actions` files that can be used to denote actions that are upcoming but not yet active.
 
@@ -1131,6 +1172,8 @@ do note, the move command can break and warn the use that expand must be run
 
 ## Decisions 26: Plans as their own folder
 
+> **Partly overruled by Decision [74](#decision-74-a-charters-calendar-collection-is-named-by-its-id):** a collection is named by its charter's id, not by a delimited path. One flat `plans/` folder still holds.
+
 After a deeper study of how various vdir applications work i figured out that things will likely work better if all the calendars are in one single folder rather than having them as a sidecar to the charters themselves
 
 in addition, they need to be only a single level as many applications assume all calendars are within a single folder so we are going to need to handle the depth as well.
@@ -1138,6 +1181,8 @@ in addition, they need to be only a single level as many applications assume all
 to do this, we will extend the reference syntax to allow an alternative for the `/` delimiter which may be something like `-` so that we can have the syntax represented within the structure itself rather than needing to make an explicit sidecar since we want to just conform to convention
 
 ## Decision 25: Replacing Planned Act with Action
+
+> **Partly overruled by Decisions [55](#decision-55-the-calendar-shows-set-aside-time-vtodo-sync-is-retired) and [56](#decision-56-recurring-plans-are-habits):** recurrence is a Habit, and VTODO is gone. An Action that needs no plan still holds.
 
 We have been struggling with this distinction for awhile and ontologically the problem is that planned acts MUST have a plan as they are instance of that plan. by contrast our actions may have a single due date, or no due date at all, meaning they have no plan associated with them.
 
@@ -1176,6 +1221,8 @@ this refers to BOTH the structure of the project-local and user-scoped workspace
 
 ## Decision 22: Keep ontology source-agnostic; map ICS through neutral external identity fields
 
+> **Partly overruled by Decision [57](#decision-57-habits-live-in-their-own-actions-file):** an occurrence's id derives from its Habit and slot, not from calendar identity. A source-agnostic domain model still holds.
+
 As we move plans/schedules into `.ics` and keep `.actions` focused on actions, we need schedule linkage for deterministic generation without hard-coding calendar semantics into the core ontology.
 
 ### Decision
@@ -1203,6 +1250,8 @@ As we move plans/schedules into `.ics` and keep `.actions` focused on actions, w
 - VTODO fields stay in the projection layer while core uses neutral identity fields.
 
 ## Decision 21: `ics` as the plan format
+
+> **Partly overruled by Decision [57](#decision-57-habits-live-in-their-own-actions-file):** Habits live in text with `R:`, and the calendar is a projection of them. Using vdir, and templates, still hold.
 
 ive been working through the idea of decoupling the various aspects of planning and i realized that we should try to pawn off the when to the tool that does this the best, the calendar and to make the role of the actions format more distinction without needing to encapsute a bunch of rrule logic
 
@@ -1278,10 +1327,7 @@ We will largely avoid RDF queries in the LSP since it must be really used carefu
 
 ## Decision 17: WorkspaceStore Trait
 
-> **Superseded by Decision 38.** The persistence-shaped trait and optional
-> filesystem implementation inside Core were not adopted. Shared semantics now
-> consume host-supplied snapshots and emit effects; native storage lives in
-> `clearhead-workspace-fs`.
+> **Overruled by Decision [38](#decision-38-core-decides-adapters-observe-and-deliver):** The persistence-shaped trait and optional filesystem implementation inside Core were not adopted. Shared semantics consume host-supplied snapshots and emit effects.
 
 ### Context
 
@@ -1333,6 +1379,8 @@ Instead, the LSP will just check a UNIX domain socket to see if the sync server 
 If not, if moves on as it normally would, just modifying the file and letting the formatter and linter do their thing without worrying about the CRDT document at all. this way those who dont want to leverage the CRDT syncing can still use the LSP server for the other features without needing to worry about the syncing piece at all.
 
 ## Decision 15: Semantic Patch + Projection Gating for Multi-Device Sync
+
+> **Partly overruled by Decision [19](#decision-19-crdt-sync-as-feature-not-root):** the files are the source of truth, not the CRDT. Patches by UUID and gated writes describe sync only where someone turns it on.
 
 **Date:** February 2026  
 
@@ -1395,6 +1443,8 @@ The sync architecture already establishes the CRDT as the source of truth and th
 
 ## Decision 14: Archiving Actions
 
+> **Partly overruled by Decisions [58](#decision-58-closure-is-a-state-transition-archive-is-storage) and [59](#decision-59-archive-and-unarchive-move-whole-root-trees):** closing never archives, and archive and unarchive move whole root trees, stored in `.completed.actions`. Archiving as a separate, reversible step still holds.
+
 In order to support the archival of plans (actions) and their planned acts, we are going to implement a simple mechanism for archiving actions.
 
 The core mechanism is described in [the process specification](../specifications/process.md) but the key points are:
@@ -1422,10 +1472,7 @@ Implementors are free to either integrate with the cli or to build their own too
 
 ## Decision 12: Reworking the Ontology and CLI
 
-> **Partially superseded by Decisions 36 and 38.** Core still owns the domain
-> model and pure representation mappings, but SPARQL evaluation is an optional
-> CLI capability, filesystem/configuration delivery lives in
-> `clearhead-workspace-fs`, and the LSP is a standalone host.
+> **Partly overruled by Decisions [25](#decision-25-replacing-planned-act-with-action), [36](#decision-36-rdf-is-publication-not-a-backend) and [38](#decision-38-core-decides-adapters-observe-and-deliver):** Core still owns the domain model and pure representation mappings, but an Action needs no plan, SPARQL evaluation is an optional CLI capability, and file and configuration access belong to the host.
 
 After allot of pondering, im very happy to say the v4 of the ontology is prepared and ready to go.
 
@@ -1464,11 +1511,13 @@ Leaving the CLI to cover:
 
 ## Decision 11: Oxigraph as Query Layer
 
+> **Partly overruled by Decisions [19](#decision-19-crdt-sync-as-feature-not-root) and [36](#decision-36-rdf-is-publication-not-a-backend):** queries load from the files, not a CRDT, and the engine is an optional in-memory evaluator, not a persistent cache. SPARQL as the one query language still holds.
+
 After doing allot of research on the various options for a query engine, I have decided to give [Oxigraph](https://github.com/oxigraph/oxigraph?tab=readme-ov-file) a try as the core query engine for the platform.
 
 This is for a few reasons:
 
-- As we can see from the [Ontology](../ontology/README.md) we have put in allot of work to make sure we have strong ontological underpinnings from the BFO/CCO alignment so having a strong RDF query engine is important to make sure we can leverage SPARQL queries to do reasoning over the data.
+- As we can see from the [Ontology](../specifications/ontology/README.md) we have put in allot of work to make sure we have strong ontological underpinnings from the BFO/CCO alignment so having a strong RDF query engine is important to make sure we can leverage SPARQL queries to do reasoning over the data.
 - Oxigraph is written in Rust which makes it a great fit for our existing Rust codebase especially since it tries to be a fully compliant SPARQL 1.1 engine.
 - It has support for persistent storage which means we can use it as a cache layer for the data we have.
 
@@ -1504,6 +1553,8 @@ By keeping all data (plans AND processes) in the CRDT, we mainain a single sync 
   Sync happens at CRDT layer only
 
 ## Decision 10: Expanding Reference Styles
+
+> **Partly overruled by Decision [65](#decision-65-a-uuid-reference-starts-with--a-bare-reference-is-an-alias):** a UUID reference starts with `#` and may be a prefix of 4 or more characters. Aliases and sequential actions still hold.
 
 In order to make the reference styles more flexible we are going to expand the existing reference styles to include some new ones:
 
@@ -1559,6 +1610,8 @@ This goes along with modern tools like typescript where the parser is very relax
 
 ## Decision 5: User-Level Storage Only (Superceded by 20)
 
+> **Overruled by Decision [20](#decision-20-provisional-project-local-scope):** a project can hold its own workspace.
+
 After working through the architecture problems for a few weeks ive decided that the best path forward is to focus on keeping actions in the user-stored directories and to forget about doing the file-search for other projects that just so happen to have action plans in them.
 
 This is because the complexity of doing this is high including:
@@ -1571,6 +1624,8 @@ This is because the complexity of doing this is high including:
 This, along with our core usecase of individual intentions keeps our vision clean, and more able to actually implement the core features that we want to implement to make the *individual* experience great rather than trying to be everything to everyone.
 
 ## Decision 4: Recurrence Instances
+
+> **Overruled by Decision [57](#decision-57-habits-live-in-their-own-actions-file):** occurrences are added as their slots arrive; none are generated ahead.
 
 To avoid the problem of needing to check the instances for an action we are only going to track the most upcoming few instances of a recurring action maybe like 3 months but we can configure this but i dont want this to be something where we are constantly scanning the list whenever an action is changed to ensure that the structure is still there right for the rrule so if someone changes shit we just work through that rather than doing some stupid bullshit
 
@@ -1602,6 +1657,8 @@ Again, the lsp leverages this to provide "on save" formatting that makes sure ev
 These tools make the processing and working with the DSL, even with the below CRDT changes possible as the tooling will ensure synced documents are of valid state
 
 ## Decision 2: CRDT is New Source of Truth (superceeded by 19)
+
+> **Overruled by Decision [19](#decision-19-crdt-sync-as-feature-not-root):** the files are the source of truth, and CRDT sync is an optional feature.
 
 As i have grappled with several architectures i realize that the primary way that we move forward is by leveraging the CRDT data structures as the shared source of truth for the application state.
 
