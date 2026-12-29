@@ -579,6 +579,13 @@
         "by": "agent:claude",
         "text": "From the 2026-12-29 LSP hover session with Darrion: focus sessions need to be data that can be saved and logged; absorbing the timer itself waits on that. Usage then: 9 sessions in history since 2026-11-14, 4 tagged with an action. May grow into a subcharter."
       }
+    ],
+    "01a2c3b3-758c-7574-a391-f7982a134120": [
+      {
+        "at": "2026-12-29T21:27:27Z",
+        "by": "agent:claude",
+        "text": "Live case: clearhead-core =user-ws-config-load waits on specifications =user-ws-config, which doctor in clearhead-core reports as dangling-predecessor."
+      }
     ]
   }
 }
