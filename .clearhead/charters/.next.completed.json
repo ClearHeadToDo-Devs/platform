@@ -1,6 +1,9 @@
 {
-  "$schema": "https://clearhead.dev/schemas/v0.10.0/charter_metadata.schema.json",
+  "$schema": "https://clearhead.dev/schemas/v0.16.0/charter_metadata.schema.json",
   "actions": {
+    "01a12e18-2187-7253-ad5d-d85e70bf8bc7": {
+      "created": "2026-10-12T03:11:35.815Z"
+    },
     "01a12e72-60cc-7fe2-a6aa-f9a6f1bf3518": {
       "created": "2026-10-12T04:50:10.252Z"
     },
@@ -25,8 +28,20 @@
     "01a1b72b-6f9a-7881-9388-6fd2dfef576d": {
       "created": "2026-11-07T18:00:39.578Z"
     },
+    "01a1b766-0474-7b51-9431-2587d63ff3fd": {
+      "created": "2026-11-07T19:04:38.772Z"
+    },
+    "01a1b77b-4600-7761-9ce4-3e4e04b03141": {
+      "created": "2026-11-07T19:27:51.808Z"
+    },
+    "01a1b77c-4e6f-7b22-8fa9-da69c5e2f3e2": {
+      "created": "2026-11-07T19:28:59.503Z"
+    },
     "01a210d3-1d94-7f90-a835-8acb619eff5f": {
       "created": "2026-11-25T03:50:00.852Z"
+    },
+    "01a210d5-f4d6-7302-a18c-cbb1af61fc75": {
+      "created": "2026-11-25T03:53:07.030Z"
     },
     "01a228d7-f4e0-7593-bcfe-dbfd05f180e2": {
       "created": "2026-11-29T19:46:11.296Z"
