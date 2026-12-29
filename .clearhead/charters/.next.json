@@ -446,6 +446,13 @@
         "text": "Sidecar schema key notes.<uuid>, read as the union across sidecars (hydrate_actions_map), append for any entity in any state, serialized by lock or compare-and-retry (test: two concurrent appends keep both), tolerant reads of hand edits, doctor relocates not prunes. Folds in =sidecar-newline: the sidecar writer ends every file with a newline, 2-space JSON. Does not touch ## Log yet. Also: Core rewrites keep every unknown sidecar key, not only notes (test: a hand-added key survives a rewrite); remove the changelog warning about unsupported notes entries from both changelogs (commit 9eadfb5). The v0.7.0 pin bump already landed (ece44d5) and is not part of this run. IMPLEMENTED 2026-11-09 in Core 69cb6ff. Notes are typed {at, by, text} sidecar logs with extension fields retained; WorkspaceRead.notes unions the loaded sidecars by entity UUID and stably orders by instant, accepting missing authors and minute-precision offset timestamps. Pure append_note and native filesystem::sidecar::append_note operate on any entity UUID and owner anchor without state restrictions; native appends hold an OS lock on the stable directory .clearhead.lock through read, append, and atomic replacement. Two independent processes append 30 entries each and all 60 unique entries survive. Doctor resolves Action, Habit/template-child and charter owners, including completed and archived owners; writes destination gains before source removals, protects orphan/corrupt logs and unknown top-level keys, and validates revision evidence under ordered directory locks. Every metadata struct preserves unknown fields on rewrites; all rendered sidecars have two-space JSON and a trailing newline, including newly added charters. Both changelog warnings removed. Legacy ## Log and jot intentionally unchanged for the later steps. Ten sidecar_notes regressions plus Habit reader conformance/path tests pass; audited caller inventory updated. Complete sh scripts/gate.sh green (all checks and workspace tests). Doctor before/after: zero violations, unchanged 13 warnings. No dependencies added. Folded sidecar-newline completed with this work."
       }
     ],
+    "01a1be13-3495-7853-9fce-6c6b1d18073c": [
+      {
+        "at": "2026-12-29T08:51:08Z",
+        "by": "agent:claude",
+        "text": "2026-12-29 with Darrion: the editor layout for notes is settled in platform Decision 78 (hint signals, hover reads, jot writes, no lens); next step is notes-markdown."
+      }
+    ],
     "01a1be13-34b2-7891-9644-b8a80e44f6b2": [
       {
         "at": "2026-11-24T07:26:29Z",
@@ -564,6 +571,13 @@
         "at": "2026-12-23T23:09:32Z",
         "by": "agent:facilitator",
         "text": "Description until 2026-12-23, kept word for word: From =stale-writer-guard (Darrion, 2026-12-11: the guard is checkhealth's version check). clearhead-lsp --version prints nothing today, so checkhealth can only say the binary exists. Done when clearhead-lsp --version prints \"(specification vX, grammar vY)\" like the CLI and health.lua warns when it differs from the CLI's grammar, with a test in tests/health_spec.lua. Worker job via dispatch."
+      }
+    ],
+    "01a2c0fe-eaeb-710f-9ad5-bcfd869ea8e1": [
+      {
+        "at": "2026-12-29T08:51:08Z",
+        "by": "agent:claude",
+        "text": "From the 2026-12-29 LSP hover session with Darrion: focus sessions need to be data that can be saved and logged; absorbing the timer itself waits on that. Usage then: 9 sessions in history since 2026-11-14, 4 tagged with an action. May grow into a subcharter."
       }
     ]
   }
