@@ -1,5 +1,5 @@
 {
-  "$schema": "https://clearhead.dev/schemas/v0.8.0/charter_metadata.schema.json",
+  "$schema": "https://clearhead.dev/schemas/v0.16.0/charter_metadata.schema.json",
   "charter": {
     "id": "01a030a9-2c09-78a1-a9e1-7f2e99563193"
   },
@@ -99,6 +99,27 @@
     },
     "01a0cc7e-dc1c-7797-9b59-5f718d9e165f": {
       "created": "2026-09-23T04:21:01.084Z"
+    },
+    "01a0d9b9-6fee-7263-91ab-59b8d8568529": {
+      "created": "2026-09-25T18:00:03.822Z"
+    },
+    "01a0faa9-878a-76b9-80f7-9bd9bfcdf35c": {
+      "created": "2026-10-02T03:30:09.418Z"
+    },
+    "01a0fb24-882d-76e5-932d-1a6547eab08c": {
+      "created": "2026-10-02T05:44:30.509Z"
+    },
+    "01a10300-d2e3-7604-9cb4-2790608ec923": {
+      "created": "2026-10-03T18:22:28.067Z"
+    },
+    "01a1a584-9e7a-7c32-b633-8f45cfbdb484": {
+      "created": "2026-11-04T07:44:54.394Z"
+    },
+    "01a2c420-c550-727a-aa08-fc4798634d28": {
+      "created": "2026-12-29T23:26:51.728Z"
+    },
+    "01a2c420-c584-715c-bb54-c34b7242df95": {
+      "created": "2026-12-29T23:26:51.780Z"
     }
   },
   "notes": {
@@ -198,6 +219,13 @@
       {
         "at": "2026-10-02T00:36:00-07:00",
         "text": "Warning follow-up reframed around doctor/repair ownership; see deduplicate-cli-warnings."
+      }
+    ],
+    "01a0b5d0-da47-714b-9a4e-113403989cea": [
+      {
+        "at": "2026-12-29T23:30:57Z",
+        "by": "Darrion",
+        "text": "answer: i think we just have a flag for text input for scripted and agentic usecases and then i guess if we think thats necessary we can have a small default where it actually just takes it in from stdin in the most appropriate way"
       }
     ],
     "01a0ccb0-82ab-74a9-8b9c-c75730082150": [

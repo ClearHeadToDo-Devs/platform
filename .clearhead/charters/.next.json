@@ -154,9 +154,6 @@
     "01a1a594-7bdf-7aa2-b945-05e8e111207a": {
       "created": "2026-11-04T08:02:14.111Z"
     },
-    "01a1a977-e5b6-7b81-b249-ebc5634e94f9": {
-      "created": "2026-11-05T02:09:29.526Z"
-    },
     "01a1ab37-39ce-7511-9eb7-98b83ed9ee93": {
       "created": "2026-11-05T10:18:05.646Z"
     },
@@ -246,6 +243,45 @@
     },
     "01a2672b-5ec2-7b01-942c-81771ce225df": {
       "created": "2026-12-11T22:13:45.282Z"
+    },
+    "01a2c0fe-e9b7-778c-a5f5-b175f7ddf1d4": {
+      "created": "2026-12-29T08:51:01.175Z"
+    },
+    "01a2c0fe-e9e9-73bf-a162-959e24d2be19": {
+      "created": "2026-12-29T08:51:01.225Z"
+    },
+    "01a2c0fe-ea12-767a-81b8-48a90e642fe1": {
+      "created": "2026-12-29T08:51:01.266Z"
+    },
+    "01a2c0fe-ea3f-7148-91de-89cf6fcff61f": {
+      "created": "2026-12-29T08:51:01.311Z"
+    },
+    "01a2c0fe-ea6c-771a-8fce-ad28d6351c14": {
+      "created": "2026-12-29T08:51:01.356Z"
+    },
+    "01a2c0fe-ea96-738d-ad47-5d9aba56694d": {
+      "created": "2026-12-29T08:51:01.398Z"
+    },
+    "01a2c0fe-eac1-763d-a15a-e7ee0535d8a7": {
+      "created": "2026-12-29T08:51:01.441Z"
+    },
+    "01a2c0fe-eaeb-710f-9ad5-bcfd869ea8e1": {
+      "created": "2026-12-29T08:51:01.483Z"
+    },
+    "01a2c0fe-eb18-77a2-8d0b-db0f4bd3ba2d": {
+      "created": "2026-12-29T08:51:01.528Z"
+    },
+    "01a2c0fe-eb43-702a-b312-0af18cfafc6d": {
+      "created": "2026-12-29T08:51:01.571Z"
+    },
+    "01a2c0fe-eb6e-771b-9810-5c2d720b8f2e": {
+      "created": "2026-12-29T08:51:01.614Z"
+    },
+    "01a2c3b3-7553-72cc-a797-bcefd9c40085": {
+      "created": "2026-12-29T21:27:27.827Z"
+    },
+    "01a2c3b3-758c-7574-a391-f7982a134120": {
+      "created": "2026-12-29T21:27:27.884Z"
     }
   },
   "notes": {
@@ -451,6 +487,11 @@
         "at": "2026-12-29T08:51:08Z",
         "by": "agent:claude",
         "text": "2026-12-29 with Darrion: the editor layout for notes is settled in platform Decision 78 (hint signals, hover reads, jot writes, no lens); next step is notes-markdown."
+      },
+      {
+        "at": "2026-12-31T03:57:29Z",
+        "by": "agent:claude",
+        "text": "Darrion: show charter is enough for a legacy ## Log until the logs are migrated, so show notes and hover stay sidecar-only."
       }
     ],
     "01a1be13-34b2-7891-9644-b8a80e44f6b2": [
@@ -571,6 +612,20 @@
         "at": "2026-12-23T23:09:32Z",
         "by": "agent:facilitator",
         "text": "Description until 2026-12-23, kept word for word: From =stale-writer-guard (Darrion, 2026-12-11: the guard is checkhealth's version check). clearhead-lsp --version prints nothing today, so checkhealth can only say the binary exists. Done when clearhead-lsp --version prints \"(specification vX, grammar vY)\" like the CLI and health.lua warns when it differs from the CLI's grammar, with a test in tests/health_spec.lua. Worker job via dispatch."
+      }
+    ],
+    "01a2c0fe-ea6c-771a-8fce-ad28d6351c14": [
+      {
+        "at": "2026-12-31T19:54:16Z",
+        "by": "Darrion",
+        "text": "yes, i was just using it and when i got the reference i was really confused for a second even though the reference was right there so making that clear is important"
+      }
+    ],
+    "01a2c0fe-ea96-738d-ad47-5d9aba56694d": [
+      {
+        "at": "2026-12-31T19:55:46Z",
+        "by": "Darrion",
+        "text": "we can remove the old view and either use the lsp for everything or just not show that so that we can minimize duplication"
       }
     ],
     "01a2c0fe-eaeb-710f-9ad5-bcfd869ea8e1": [
