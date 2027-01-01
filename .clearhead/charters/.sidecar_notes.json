@@ -1,0 +1,176 @@
+{
+  "$schema": "https://clearhead.dev/schemas/v0.16.0/charter_metadata.schema.json",
+  "charter": {
+    "id": "01a2cfeb-e03b-735b-9842-cdec298873be"
+  },
+  "actions": {
+    "01a1bdee-b9da-7281-869b-e8150379714e": {
+      "created": "2026-11-09T01:31:41.402Z"
+    },
+    "01a1be13-3437-7881-8168-83fe8999c81c": {
+      "created": "2026-11-09T02:11:32.023Z"
+    },
+    "01a1be13-3458-7ab1-8673-65e45e7b28c4": {
+      "created": "2026-11-09T02:11:32.056Z"
+    },
+    "01a1be13-3476-7fb2-b736-9511e82c6c0b": {
+      "created": "2026-11-09T02:11:32.086Z"
+    },
+    "01a1be13-3495-7853-9fce-6c6b1d18073c": {
+      "created": "2026-11-09T02:11:32.117Z"
+    },
+    "01a1be13-34b2-7891-9644-b8a80e44f6b2": {
+      "created": "2026-11-09T02:11:32.146Z"
+    },
+    "01a1be13-34d0-7a22-b97f-f7c1e845bf14": {
+      "created": "2026-11-09T02:11:32.176Z"
+    },
+    "01a1be39-2a75-79f2-ba73-37a41e1f1084": {
+      "created": "2026-11-09T02:52:59.893Z"
+    },
+    "01a1e655-cea0-7f02-876c-19390fe96188": {
+      "created": "2026-11-16T21:49:05.568Z"
+    },
+    "01a1e655-cec4-7621-bef5-9a51af089de2": {
+      "created": "2026-11-16T21:49:05.604Z"
+    },
+    "01a1e655-cee4-78a2-88a7-df2cc5d34892": {
+      "created": "2026-11-16T21:49:05.636Z"
+    },
+    "01a2109d-c46a-7e91-8062-647cc5089eb1": {
+      "created": "2026-11-25T02:51:44.618Z"
+    },
+    "01a2109d-c4a2-7d53-9357-bb6e5330982b": {
+      "created": "2026-11-25T02:51:44.674Z"
+    },
+    "01a2c0fe-e9b7-778c-a5f5-b175f7ddf1d4": {
+      "created": "2026-12-29T08:51:01.175Z"
+    },
+    "01a2c0fe-e9e9-73bf-a162-959e24d2be19": {
+      "created": "2026-12-29T08:51:01.225Z"
+    },
+    "01a2c0fe-ea12-767a-81b8-48a90e642fe1": {
+      "created": "2026-12-29T08:51:01.266Z"
+    },
+    "01a2c0fe-ea3f-7148-91de-89cf6fcff61f": {
+      "created": "2026-12-29T08:51:01.311Z"
+    },
+    "01a2c0fe-ea6c-771a-8fce-ad28d6351c14": {
+      "created": "2026-12-29T08:51:01.356Z"
+    },
+    "01a2c0fe-ea96-738d-ad47-5d9aba56694d": {
+      "created": "2026-12-29T08:51:01.398Z"
+    },
+    "01a2ce6f-df73-706b-b1ce-7da144a95758": {
+      "created": "2026-12-31T23:29:27.923Z"
+    }
+  },
+  "notes": {
+    "01a1be13-3437-7881-8168-83fe8999c81c": [
+      {
+        "at": "2026-11-25T01:14:37Z",
+        "by": "agent:facilitator",
+        "text": "NEEDS DECISION. https://github.com/ClearHeadToDo-Devs/specifications/compare/main...draft/notes-in-sidecar (96e1c76). Your 2026-11-09 answers in docs/action-notes-proposal.md, written as spec: notes.<uuid> top-level map for any entity (workspace.md Notes, schema); the charter log is its notes, legacy ## Log read but never appended (charters.md); jot is the one append verb for any entity id; tools append-only, readers accept hand edits; appends serialized; doctor relocates a moved entity's notes and keeps an orphan's. Steward calls to check: unordered hand-edited notes are read sorted by at; by is optional only for migrated entries; ontology terms app:note with rdf:value, dcterms:created and dcterms:creator are a sketch. Nothing in Core starts until you approve.  APPROVED 2026-11-09 by Darrion in facilitator chat, as drafted (96e1c76); on midnight for date-only migrated entries: 'we can just move it over its fine'."
+      }
+    ],
+    "01a1be13-3476-7fb2-b736-9511e82c6c0b": [
+      {
+        "at": "2026-11-25T01:14:37Z",
+        "by": "agent:facilitator",
+        "text": "Sidecar schema key notes.<uuid>, read as the union across sidecars (hydrate_actions_map), append for any entity in any state, serialized by lock or compare-and-retry (test: two concurrent appends keep both), tolerant reads of hand edits, doctor relocates not prunes. Folds in =sidecar-newline: the sidecar writer ends every file with a newline, 2-space JSON. Does not touch ## Log yet. Also: Core rewrites keep every unknown sidecar key, not only notes (test: a hand-added key survives a rewrite); remove the changelog warning about unsupported notes entries from both changelogs (commit 9eadfb5). The v0.7.0 pin bump already landed (ece44d5) and is not part of this run. IMPLEMENTED 2026-11-09 in Core 69cb6ff. Notes are typed {at, by, text} sidecar logs with extension fields retained; WorkspaceRead.notes unions the loaded sidecars by entity UUID and stably orders by instant, accepting missing authors and minute-precision offset timestamps. Pure append_note and native filesystem::sidecar::append_note operate on any entity UUID and owner anchor without state restrictions; native appends hold an OS lock on the stable directory .clearhead.lock through read, append, and atomic replacement. Two independent processes append 30 entries each and all 60 unique entries survive. Doctor resolves Action, Habit/template-child and charter owners, including completed and archived owners; writes destination gains before source removals, protects orphan/corrupt logs and unknown top-level keys, and validates revision evidence under ordered directory locks. Every metadata struct preserves unknown fields on rewrites; all rendered sidecars have two-space JSON and a trailing newline, including newly added charters. Both changelog warnings removed. Legacy ## Log and jot intentionally unchanged for the later steps. Ten sidecar_notes regressions plus Habit reader conformance/path tests pass; audited caller inventory updated. Complete sh scripts/gate.sh green (all checks and workspace tests). Doctor before/after: zero violations, unchanged 13 warnings. No dependencies added. Folded sidecar-newline completed with this work."
+      }
+    ],
+    "01a1be13-3495-7853-9fce-6c6b1d18073c": [
+      {
+        "at": "2026-12-29T08:51:08Z",
+        "by": "agent:claude",
+        "text": "2026-12-29 with Darrion: the editor layout for notes is settled in platform Decision 78 (hint signals, hover reads, jot writes, no lens); next step is notes-markdown."
+      },
+      {
+        "at": "2026-12-31T03:57:29Z",
+        "by": "agent:claude",
+        "text": "Darrion: show charter is enough for a legacy ## Log until the logs are migrated, so show notes and hover stay sidecar-only."
+      }
+    ],
+    "01a1be13-34b2-7891-9644-b8a80e44f6b2": [
+      {
+        "at": "2026-11-24T07:26:29Z",
+        "by": "agent-facilitator",
+        "text": "Landed: Core fc3cd95 (jot <ref>|charter <query>, by from --by/CLEARHEAD_NAME/config name/login, refuses ids minted at load, note_sidecars shared with doctor), nvim f01c5c1, spec 9dce9be (by is the writer's name). Skill updated."
+      }
+    ],
+    "01a1be13-34d0-7a22-b97f-f7c1e845bf14": [
+      {
+        "at": "2026-11-25T03:03:54Z",
+        "by": "agent:facilitator",
+        "text": "Platform, clearhead-core and clearhead.nvim migrated (254 notes found across 9 repos; this set is the platform family). Left: tree-sitter-actions (on release), agent-sandbox, assistant, personal-os, rwd, srr, yapdm, yapdm/grammar; personal-os/dotfiles mini-server.md is a stale copy of an archived charter, for Darrion."
+      },
+      {
+        "at": "2026-11-25T03:10:00Z",
+        "by": "agent:facilitator",
+        "text": "Migrated tree-sitter-actions (main), agent-sandbox, personal-os, rwd, srr and yapdm (with grammar). Left: assistant, whose root sidecar held another session's uncommitted note at 03:06Z; run scripts/migrate-charter-logs there once it is committed. personal-os/dotfiles skipped: its mini-server.md is already gone on dotfiles main."
+      }
+    ],
+    "01a1be39-2a75-79f2-ba73-37a41e1f1084": [
+      {
+        "at": "2026-11-25T01:18:25Z",
+        "by": "agent:facilitator",
+        "text": "Darrion, 2026-11-09: unlocked by the uniform notes map; a continuation, not part of the first cut."
+      }
+    ],
+    "01a1e655-cea0-7f02-876c-19390fe96188": [
+      {
+        "at": "2026-11-25T01:22:59Z",
+        "by": "agent:facilitator",
+        "text": "One Core/adapter read returns an entity's notes from every sidecar, active and archive, each read once. Done: tests built with the real `clearhead archive charter` cover an archived action, a closed action, a charter with a Habits file, and no duplicates. Unparsable sidecars (active or archive) become sidecar-corrupt findings and are skipped, never silently; I/O errors fail (Darrion, 2026-11-16). PROGRESS 2026-11-20 (Darrion + facilitator): DECIDED the read mirrors append, a pure Core half plus a filesystem adapter half (hover needs the pure half, since the server holds its data). Uncommitted in clearhead-core: sidecar::notes_for(metadata, entity) -> &[Note], one entity's notes in one sidecar; still needs its doc comment fixed (it says 'entire charter') and a test (two appends read back in order, unknown id gives empty). NEXT: decide the multi-sidecar pure function's input, raw (path, text) pairs or pre-parsed CharterMetadata; output is notes sorted by at plus sidecar-corrupt findings. Then the adapter's list of active and archive sidecar paths (open question: does archive charter carry .habits.actions? archive_charter.rs:31 omits it). DONE 2026-11-23 (Darrion + Claude, Core 8b37def, 180ca85, daf81e3): pure half sidecar::notes_for and notes_across (sorted by at, ties keep input order) over parsed CharterMetadata; assembly parses each sidecar once into WorkspaceRead.sidecars (replacing the active-only notes union and merge_notes), every unparsable sidecar is a sidecar-corrupt finding. Archive is read only when asked: ReadScope::WithArchive in plan_workspace_read reads archive/.<uuid>.json, exposed as filesystem::read_workspace_with_archive; read_workspace stays active-only (Darrion: minimize read cost for the 90%). archive charter does carry .habits.actions; its doc was stale."
+      }
+    ],
+    "01a1e655-cec4-7621-bef5-9a51af089de2": [
+      {
+        "at": "2026-11-25T01:22:59Z",
+        "by": "agent:facilitator",
+        "text": "Add --json to show action and show charter carrying the entity's notes, and a Notes section in their text output, via =notes-read. DONE (Core 6c5539f): show action and show charter resolve live entities, closed ones included; archived entities are read with show notes."
+      }
+    ],
+    "01a1e655-cee4-78a2-88a7-df2cc5d34892": [
+      {
+        "at": "2026-11-25T02:26:41Z",
+        "by": "agent:claude",
+        "text": "Rescoped 2026-11-25 with Darrion from an LSP hover to an nvim keymap over the CLI: show notes takes ~11 ms, reuses action_id_under_cursor (works in quickfix too), and reads every sidecar, so moved and archived notes show. VS Code would build its own equivalent over the same CLI. Note count as an inlay hint stays a later, low-priority idea."
+      }
+    ],
+    "01a2109d-c46a-7e91-8062-647cc5089eb1": [
+      {
+        "at": "2026-11-25T02:51:44Z",
+        "by": "agent:facilitator",
+        "text": "Landed in clearhead.nvim 9e25c6e."
+      }
+    ],
+    "01a2109d-c4a2-7d53-9357-bb6e5330982b": [
+      {
+        "at": "2026-11-25T02:56:13Z",
+        "by": "agent:facilitator",
+        "text": "Landed in clearhead-core as the commit above; also added --no-by and time-ordered insert."
+      },
+      {
+        "at": "2026-11-25T02:56:36Z",
+        "by": "agent:facilitator",
+        "text": "Core e089848."
+      }
+    ],
+    "01a2c0fe-ea6c-771a-8fce-ad28d6351c14": [
+      {
+        "at": "2026-12-31T19:54:16Z",
+        "by": "Darrion",
+        "text": "yes, i was just using it and when i got the reference i was really confused for a second even though the reference was right there so making that clear is important"
+      }
+    ],
+    "01a2c0fe-ea96-738d-ad47-5d9aba56694d": [
+      {
+        "at": "2026-12-31T19:55:46Z",
+        "by": "Darrion",
+        "text": "we can remove the old view and either use the lsp for everything or just not show that so that we can minimize duplication"
+      }
+    ]
+  }
+}
