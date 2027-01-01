@@ -76,12 +76,6 @@
     "01a12c17-0320-7781-acee-d760d918d609": {
       "created": "2026-10-11T17:51:08.064Z"
     },
-    "01a12e18-0bbb-71d1-a44a-b490a1aac3ee": {
-      "created": "2026-10-12T03:11:30.235Z"
-    },
-    "01a12e18-2176-7a21-be6d-655991fbd1f8": {
-      "created": "2026-10-12T03:11:35.798Z"
-    },
     "01a13441-7a82-78e0-90b5-9b6965b5f60e": {
       "created": "2026-10-13T07:54:28.866Z"
     },
@@ -216,9 +210,6 @@
     },
     "01a2c3b3-758c-7574-a391-f7982a134120": {
       "created": "2026-12-29T21:27:27.884Z"
-    },
-    "01a2d030-2929-7489-a53a-f2ae35c27382": {
-      "created": "2027-01-01T07:39:06.921Z"
     }
   },
   "notes": {
@@ -363,13 +354,6 @@
         "at": "2026-11-25T06:50:42Z",
         "by": "Darrion",
         "text": "testing charter level notes"
-      }
-    ],
-    "01a12e18-0bbb-71d1-a44a-b490a1aac3ee": [
-      {
-        "at": "2026-11-25T01:18:24Z",
-        "by": "agent:facilitator",
-        "text": "Human, 2026-10-12: asked to narrow the New-charter report from open to in-progress actions."
       }
     ],
     "01a199e5-fac1-7723-bb1c-a1fb52a8bf1c": [
