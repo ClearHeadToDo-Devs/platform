@@ -57,11 +57,13 @@ run_gate() {
 # not duplicate weaker path greps here.
 CLEARHEAD_SPEC_DIR="$platform_spec" run_gate tree-sitter-actions
 CLEARHEAD_SPEC_DIR="$core_spec" run_gate clearhead-core
-# clearhead.nvim's parser specs run against the pinned grammar, never a parser
-# installed on this machine: build it into a private XDG data directory.
+# clearhead.nvim's parser specs run against the pinned grammar, never one
+# installed on this machine: put its parser and queries, which the plugin's own
+# query extends, into a private XDG data directory.
 (
     nvim_data="$work/nvim-data"
     mkdir -p "$nvim_data/nvim/site/parser"
+    cp -R "$root/tree-sitter-actions/queries" "$nvim_data/nvim/site/"
     (cd "$root/tree-sitter-actions" &&
         ./node_modules/.bin/tree-sitter build -o "$nvim_data/nvim/site/parser/actions.so")
     export XDG_DATA_HOME="$nvim_data"
