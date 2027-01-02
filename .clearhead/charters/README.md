@@ -5,43 +5,13 @@ state: Active
 ---
 # Build the ClearHead Platform
 
-My dream is to build the ClearHead platform out of composable, open, data-driven components with the following values:
+this workspace is special in that it is intended to be a keystone example of a project workspace WITHIN the project itself so we can see not only an example of a workspace but there is a bit of dogfooding around getting the work done to build the platform itself.
 
-- local-first: data is stored on the user's device and only shared with explicit permission
-- FOSS: open from the start, we want to make something that stands the test of time by making something that anyone can use, modify, fork, and contribute to
-- functional: we use functional programming principles to make our code more predictable, testable, and maintainable
-- data-driven: we want to make it easy to build data-driven applications on top of Clear
-
-We are working through the individual structures such that we are going to be able to make a full platform just by handling individual structures
-
-## Charter Map & Prioritization (2026-10-04)
+## Charter Map & Prioritization
 
 Choose the highest-priority open action whose `<` predecessors are closed. Finish bounded active work before promoting another charter. `someday/` charters remain bets rather than backlog; promote one only when its recorded trigger is evidenced.
 
-Refreshed 2026-10-03 by an agent at the end of a session with the human; the order follows what the human chose in it.
-
-### Work streams, in priority order
-
-1. **[[deployment]]** (Active since 2026-10-03) — the specification publishes at `clearhead.dev` (Decision 49). `spec-site` and `spec-release-0-2` are done (2026-10-05). clearhead 0.3.1 is released (2026-10-06): a prebuilt x86_64 Linux archive that `cargo binstall clearhead` downloads. Next, none blocking: `windows-ci`, `lint-minimal`, `keep-line-endings`, then the assembled changelogs and a platform release. Put first by the human on 2026-10-05: today `cargo binstall` builds a 10-month-old CLI.
-2. **[[emit-the-ontology]]** (Active) — the application vocabulary is the graph; the specification's mapping is its CCO meaning (Decisions 45–53). Core projects the app graph, the CLI queries it, v4 is retired and the ontology lives in `specifications/ontology/`. Published at `clearhead.dev` as v0.2.0 (2026-10-05). Next: `objective-actions-view`; `window-lints` whenever convenient.
-3. **agent-sandbox** (Active) — extracted on 2026-10-03 into [its own repository](https://github.com/ca-mantis-shrimp/agent-sandbox) (checked out at `~/Products/agent-sandbox`), with its charter and actions as that workspace's root charter; platform uses it from PATH. Work on it there.
-4. **[[agent-surface]]** (Active) — CLI-first orientation and capture, then a thin MCP wrapper, then a dogfood verdict.
-5. **[[root-next-default]]** (Active) — resume the homelab calendar sync when the NUC is back, including moving the orphaned inbox calendar collection.
-6. **[[support]]** — CLI friction surfaced by real use.
-7. **[[pure-core-split]]** — parked on the WASM C-toolchain blocker (bundle the grammar per Decision 37).
-
-Closed since the last map (2026-10-04): spec-site and spec-release-0-2 (2026-10-05); v5-projection, v5-queries, retire-v4, fold-ontology; support: CLI health findings route to doctor, piped charter listing, stable charter order. Decided: Decisions 52 (a time is kept as written) and 53 (queries read the application graph).
-
-### Settled prerequisites
-
-- The durability/core seam, durable verb boundary, bounded executable-assurance uplift, and validated query → transaction → query workflow are shipped. Their completed charters are archived as immutable UUID facts.
-- `[[direct-delivery]]` retired the journaling and typestate mutation protocol; mutations are plain `EffectBatch` delivery with additive ordering enforced in core.
-- Calendar: VEVENT is the default Plan codec. VTODO bidirectional sync was deprioritized because it lacked the intended feel, so its `RELATED-TO;RELTYPE=PARENT` hierarchy-import gap (JTX children import as flat root actions) is **parked, not fixed** — the archived `[x]` on that action records the charter closing, not a working round-trip.
-- LSP decoupling is closed and no live charter tracks further LSP runtime work; re-charter it if a concrete need appears.
-- `[[spec-conformance-gate]]` established `specifications/` as the sole DSL schema and example authority. Grammar, Core, and CLI consume its inert corpus at their own test boundaries; the exact pinned composition runs those conformance checks.
-- `[[agent-surface]]` was promoted on 2026-09-14 once `[[direct-delivery]]` settled the write path; its topology is settled as CLI-first with a thin MCP wrapper, not an LSP endpoint.
-
 ### Housekeeping notes
 
-- Platform-level charters own cross-repository work; submodule-local charters own repository-specific maintenance.
-- Keep charter states and action files executable: a designed charter without ordered actions does not belong in the active queue.
+- Platform-level charters own cross-repository work; submodule-local charters own repository-specific work.
+- An action that spans repositories stays in platform, with one child action per repository, in order. Each child is one repository's commit.
