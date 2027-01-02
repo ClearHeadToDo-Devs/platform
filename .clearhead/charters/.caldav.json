@@ -37,6 +37,11 @@
         "at": "2026-12-23T23:09:26Z",
         "by": "agent:facilitator",
         "text": "Description until 2026-12-23, kept word for word: Darrion and agent:claude, 2026-12-16: a TZID event from the calendar cannot keep its zone, because the actions syntax has no zone names; today it comes in as local floating time (ics.rs written_block). Extend the grammar rather than the sidecar: RFC 9557 adds [Area/City] to an RFC 3339 time. Open for the Decision: offset plus zone (strict RFC 9557) or zone alone (Temporal accepts it; avoids an offset going stale when zone rules change). Then Habits may move their sidecar frame into the text too (Decision 57). Order per Decision 54: Decision, spec (action_file_format.md, ics_schedule_spec.md), tree-sitter-actions, Core Bound and sync."
+      },
+      {
+        "at": "2027-01-02T05:58:03Z",
+        "by": "agent:claude",
+        "text": "Reworded and split into steps: the older note predates Decision 77, so a zoned calendar event no longer keeps its zone; only a zone written in the text does."
       }
     ],
     "01a28fbc-09ed-7602-9b64-4caaaa8a94e4": [
