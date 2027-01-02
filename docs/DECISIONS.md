@@ -6,11 +6,33 @@ status: stable
 generated: { by: human:Darrion, at: 2025-11-01 }
 ---
 
-**Last Updated:** December 29th 2026 **Status:** Living Document
+**Last Updated:** January 2nd 2027 **Status:** Living Document
 
 This document records decisions that bind more than one repository: the specification, repository topology, and shared tooling. A decision only one repository must honor lives in that repository's `docs/DECISIONS.md` (see [Where knowledge lives](CONTRIBUTING.md#where-knowledge-lives)). Some older entries below predate that split. Each decision includes context, rationale, alternatives considered, and trade-offs. It leaves out the rollout (order of work, action aliases, what is built so far), which belongs in a charter or action; write a new entry to this rule, not by copying an older one.
 
 Other files cite decisions by number, so a decision keeps its number, heading and text. When a later one changes it, a line under its heading says so: **Overruled by**, **Partly overruled by** (with what still holds), or **Cancelled** (dropped, with nothing in its place). The line always links the decision that overruled it or, when there is none, gives the reason. A new decision that overrules an old one adds that line in the same commit.
+
+---
+
+## Decision 81: A Written Zone Stands Alone
+
+Decided by Darrion on 2027-01-02: "zone alone". Decision 77 has a time that must stay in another zone carry it in the
+text, as RFC 9557 writes it. This settles how that looks.
+
+- **The zone follows the time, without an offset:** `2027-03-10T09:00[America/Los_Angeles]`. The time is the wall time
+  in that zone.
+- **It names one moment by the rule local times already have** (RFC 5545 §3.3.5, `action_file_format.md`): a time that
+  occurs twice as clocks go back is the first, and one skipped as clocks go forward is read with the offset before the
+  gap.
+
+**Alternative rejected:** offset and zone together (`2027-03-10T09:00-08:00[America/Los_Angeles]`), the strict RFC 9557
+form. The two can disagree when a zone's rules change, and the spec would have to say which one wins.
+
+**Trade-off accepted:** the text is not strict RFC 9557, which adds the suffix to a time with an offset. The second of
+two repeated times can't be written with its zone; an offset alone still names it.
+
+**Left open:** what a reader does with a time that has both, and with a zone name it doesn't know. The specification
+settles these.
 
 ---
 

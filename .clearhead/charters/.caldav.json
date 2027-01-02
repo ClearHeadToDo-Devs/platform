@@ -74,6 +74,13 @@
         "by": "agent:facilitator",
         "text": "tiny-server rebooted into image 20261228192006 with ClearHead 0.15.1: no failed units, one calendar cycle clean, phone sync works. No occurrence was moved during the check."
       }
+    ],
+    "01a2d4f9-e037-7704-870c-19f889945eee": [
+      {
+        "at": "2027-01-02T06:03:56Z",
+        "by": "agent:claude",
+        "text": "Zone alone, no offset (Decision 81): 2027-03-10T09:00[America/Los_Angeles]. A repeated or skipped hour follows the spec's existing local-time rule."
+      }
     ]
   }
 }
