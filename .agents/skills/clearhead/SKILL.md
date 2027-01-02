@@ -67,6 +67,29 @@ Whether something is an action or a charter depends, but long prose is the smell
 
 (2026-11-25, Darrion: "if it requires some long prose like a brief, or you are finding yourself needing to note allot of context and substeps, thats a strong smell that we are in need of a new subcharter".)
 
+### Write an action for someone who sees only its repository
+
+An assigned agent gets one repository and the action's brief: the action, what is open under it, their notes, and the
+charter's document. It can't read the other repositories, and may not have the specification. So whoever writes the
+action, with everything in view:
+
+- **makes the cross-repository choice**, and writes the action to match it;
+- **quotes what the agent needs** (the spec's rule, the other side's interface) in the description or a note, with where
+  it comes from. A link alone is no use to it;
+- **asks only for what that repository can do.** "A fixture shared with the plugin", asked of Core alone, got a private
+  file format in Core.
+
+(2027-01-02, Darrion: "they should get the information that need as context rather than just having the whole spec repo
+pushed in on every sandbox".)
+
+### Work that takes several commits, across repositories
+
+Write it as one sequential action (`--sequential`, `~`) in the workspace that holds them, with a child for each commit,
+in order. Each child names its repository as a context (`-c clearhead-core`), or `-c human` for what only a person does:
+a decision, a release. `assign next <urn>` then says which step is next and where, `<leader>d` on the parent starts it,
+and keeping its commit starts the one after. Each step's brief carries the notes and the `Intent:` commits of those before
+it, so put what you decided in a note on that step, and name the step in the commit.
+
 ## LSP
 
 We also have an LSP server. It's primarily intended for humans, but where the neovim MCP server is available you can use it too, and it does the plumbing for you when you edit the various item types.
