@@ -37,6 +37,11 @@
         "at": "2026-12-29T21:27:27Z",
         "by": "agent:claude",
         "text": "Live case: clearhead-core =user-ws-config-load waits on specifications =user-ws-config, which doctor in clearhead-core reports as dangling-predecessor."
+      },
+      {
+        "at": "2027-01-02T04:33:54Z",
+        "by": "Darrion",
+        "text": "i think just a warning because it might be a reference that is available within another workspace"
       }
     ]
   }
