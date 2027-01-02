@@ -14,6 +14,28 @@ Other files cite decisions by number, so a decision keeps its number, heading an
 
 ---
 
+## Decision 82: A Schema Has One Permanent Name
+
+Decided by Darrion on 2027-01-02, on being given the steps of a release: "why would we move the json files over each
+time even if the spec doesnt change? its meant to be an open standard there should just be a schemas folder and the
+overall version tells you what you need to know". Of the 17 releases after v0.1.0, 11 changed nothing in the schemas but
+the release in their `$id`.
+
+- **A schema's `$id` is `https://clearhead.dev/schemas/<name>.schema.json`,** the same in every release. It serves the
+  latest release, never unreleased work.
+- **Documents declare that URL as their `$schema`.** Implementations write no release into people's files.
+- **The specification's version says what a release changed.** A release edits a schema only when the schema changes.
+- **A change that stops existing documents from validating gets a new name,** as a vocabulary gets a new major path
+  (Decision 49).
+- **URLs that name a release keep resolving** to that release's file, so documents that hold one stay valid.
+
+**Why the release was there:** before v0.1.0 most `$id`s named the `master` branch, so a schema changed under its name with
+every commit. `clearhead.dev` publishes releases only, which solves that without a version in the name.
+
+**Trade-off accepted:** a document no longer says which release it was written for.
+
+---
+
 ## Decision 81: A Written Zone Stands Alone
 
 Decided by Darrion on 2027-01-02: "zone alone". Decision 77 has a time that must stay in another zone carry it in the
@@ -672,6 +694,8 @@ Decided 2026-10-03 by the human. Grounding the domain needed no terms of our own
 **Trade-off accepted:** the specification repository carries 2 MB of imported ontologies and a Java-based check in the gate that verifies it.
 
 ## Decision 49: Identifiers Live at clearhead.dev; Helper Nodes Are Blank
+
+> **Partly overruled by Decision [82](#decision-82-a-schema-has-one-permanent-name):** a schema's `$id` no longer names a release. The rest stands.
 
 Decided 2026-10-02 by the human, after `clearhead.us` lapsed (expired 2026-07-23; pending delete as of 2026-10-02). Every IRI we had minted named a domain we no longer held, and anyone could register it. Amended 2026-10-03: the first draft put identifiers at w3id.org; once the only published names were one application vocabulary, the human chose a domain of our own.
 
