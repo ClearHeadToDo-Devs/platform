@@ -136,9 +136,6 @@
     "01a19b0e-eed4-7cb2-8227-231c947948a1": {
       "created": "2026-11-02T07:00:09.556Z"
     },
-    "01a1a573-442c-7bf0-932d-deabf34ed4a6": {
-      "created": "2026-11-04T07:25:57.164Z"
-    },
     "01a1a594-7bdf-7aa2-b945-05e8e111207a": {
       "created": "2026-11-04T08:02:14.111Z"
     },
@@ -354,6 +351,13 @@
         "at": "2026-11-25T06:50:42Z",
         "by": "Darrion",
         "text": "testing charter level notes"
+      }
+    ],
+    "01a0a266-01c4-75e3-a35c-ed455d2e2f5f": [
+      {
+        "at": "2027-01-01T20:21:39Z",
+        "by": "Darrion",
+        "text": "the charter description is something that is written in the file itself as the first block not a chunk of data"
       }
     ],
     "01a199e5-fac1-7723-bb1c-a1fb52a8bf1c": [

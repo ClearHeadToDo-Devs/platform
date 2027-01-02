@@ -1,0 +1,11 @@
+{
+  "$schema": "https://clearhead.dev/schemas/v0.16.0/charter_metadata.schema.json",
+  "actions": {
+    "01a0d71a-889a-73d3-aea7-d9720a0bb051": {
+      "created": "2026-09-25T05:47:15.482Z"
+    },
+    "01a23adb-5352-79c2-bc15-50aa2e80082e": {
+      "created": "2026-12-03T07:43:01.970Z"
+    }
+  }
+}
