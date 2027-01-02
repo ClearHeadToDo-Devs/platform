@@ -2,7 +2,7 @@
 id: 01a0dcfd-f33a-731b-9fa7-94bdafc8bc4f
 alias: root-next-default
 parent: platform
-state: Active
+state: New
 ---
 # Root Next Default
 

@@ -1,0 +1,43 @@
+{
+  "$schema": "https://clearhead.dev/schemas/v0.16.0/charter_metadata.schema.json",
+  "charter": {
+    "id": "01a2d34b-0112-73b2-a4a2-11638b267e79"
+  },
+  "actions": {
+    "01a24ebc-0ec3-7360-81e9-7e9b081618bb": {
+      "created": "2026-12-07T04:21:17.123Z"
+    },
+    "01a253c7-4d78-7d73-bb03-ffebd7838fa5": {
+      "created": "2026-12-08T03:51:40.152Z"
+    },
+    "01a2c3b3-7553-72cc-a797-bcefd9c40085": {
+      "created": "2026-12-29T21:27:27.827Z"
+    },
+    "01a2c3b3-758c-7574-a391-f7982a134120": {
+      "created": "2026-12-29T21:27:27.884Z"
+    }
+  },
+  "notes": {
+    "01a24ebc-0ec3-7360-81e9-7e9b081618bb": [
+      {
+        "at": "2026-12-23T23:09:31Z",
+        "by": "agent:facilitator",
+        "text": "Description until 2026-12-23, kept word for word: Darrion, 2026-12-07: both stay visible but as information, not warnings: a New charter holding open actions, and a charter that names no objective (inbox and someday-maybe have none by design). The warning for an in-progress action under a New charter stays, as process.md specifies. Doctor has no information level today, so the spec gains one (doctor exits 0 clean, 1 warnings, 2 violations; information must not change the exit). Spec first, then Core. Darrion, 2026-12-08: doctor uses the linter's levels (error, warning, info); the spec names no implementation. Drafted as specifications doctor.md, an index of checks that link their owning pages, uncommitted for review. Darrion, 2026-12-08: doctor runs all four sources (syntax, lint, workspace, config) by default, lint rules opted out one by one; missing identity warning, mismatched charter id error, orphaned notes warning; config: invalid JSON error, invalid value and missing additional workspace warning, unknown field info. Darrion, 2026-12-08, revising 12-07: a New charter's not-started actions are planning and get no finding at all (doctor is for drawing attention); only an in-progress action beneath a New or Blocked charter warns. 2026-12-08: Darrion set the direction that process lives at the reporting level (queries over the graph, configurable), decoupled from the ontology; drafted as platform Decision 71 (uncommitted), Decision 70's consequence amended. doctor.md's built-in checks shrink to integrity; process checks wait for the reporting layer. Spec landed in specifications 482cee4 (2026-12-08). Left for Core: an info level, Violation renamed Error, configuration findings, and running lint by default; moving the process checks out is process-reports."
+      }
+    ],
+    "01a253c7-4d78-7d73-bb03-ffebd7838fa5": [
+      {
+        "at": "2026-12-23T23:09:31Z",
+        "by": "agent:facilitator",
+        "text": "Description until 2026-12-23, kept word for word: NEEDS DECISION. Darrion chose 2026-12-08 to specify doctor as rules with cases levelled by consequence (more compressed and clearer than 37 codes). Draft: specifications doctor.md Rules section, uncommitted, open in the Review tab. Departs from Core in four places: an ambiguous predecessor is an error (Core: warning); misplaced notes are info (warning); a missing parent with open actions folds into the missing-parent case; charter-id-missing (an implementation's contract) and implausible-created timestamps leave doctor. Committed to specifications main as ee80082 (2026-12-15); review it there."
+      }
+    ],
+    "01a2c3b3-758c-7574-a391-f7982a134120": [
+      {
+        "at": "2026-12-29T21:27:27Z",
+        "by": "agent:claude",
+        "text": "Live case: clearhead-core =user-ws-config-load waits on specifications =user-ws-config, which doctor in clearhead-core reports as dangling-predecessor."
+      }
+    ]
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "$schema": "https://clearhead.dev/schemas/v0.16.0/charter_metadata.schema.json",
+  "charter": {
+    "id": "01a2d34b-0157-76f7-8ca3-aa384c580023"
+  },
+  "actions": {
+    "01a2c0fe-eaeb-710f-9ad5-bcfd869ea8e1": {
+      "created": "2026-12-29T08:51:01.483Z"
+    },
+    "01a2c0fe-eb18-77a2-8d0b-db0f4bd3ba2d": {
+      "created": "2026-12-29T08:51:01.528Z"
+    },
+    "01a2c0fe-eb43-702a-b312-0af18cfafc6d": {
+      "created": "2026-12-29T08:51:01.571Z"
+    },
+    "01a2c0fe-eb6e-771b-9810-5c2d720b8f2e": {
+      "created": "2026-12-29T08:51:01.614Z"
+    }
+  },
+  "notes": {
+    "01a2c0fe-eaeb-710f-9ad5-bcfd869ea8e1": [
+      {
+        "at": "2026-12-29T08:51:08Z",
+        "by": "agent:claude",
+        "text": "From the 2026-12-29 LSP hover session with Darrion: focus sessions need to be data that can be saved and logged; absorbing the timer itself waits on that. Usage then: 9 sessions in history since 2026-11-14, 4 tagged with an action. May grow into a subcharter."
+      }
+    ]
+  }
+}

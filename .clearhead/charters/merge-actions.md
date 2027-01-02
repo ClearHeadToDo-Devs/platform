@@ -2,7 +2,7 @@
 id: 01a21520-fe44-7d81-a0f7-35f16fda8a7d
 alias: merge-actions
 parent: platform
-state: Active
+state: Closed
 ---
 # Merge .actions files semantically
 

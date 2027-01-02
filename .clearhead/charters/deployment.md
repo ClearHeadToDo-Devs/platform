@@ -4,7 +4,7 @@ alias: deployment
 parent: platform
 objectives:
   - strong-CI-CD
-state: Active
+state: New
 ---
 # Everything Ships a Release
 

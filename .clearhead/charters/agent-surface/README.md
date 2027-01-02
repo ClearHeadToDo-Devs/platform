@@ -1,7 +1,7 @@
 ---
 id: 01a0daa5-5016-7523-9e84-a3bfb0c585d7
 alias: agent-surface
-state: Active
+state: New
 objectives: [query-interface, capture-workflow]
 description: An agent-shaped surface over the shared workspace — CLI-first orientation and capture, wrapped as a thin MCP server so any agent client can plan and record work alongside the humans it works with
 ---
