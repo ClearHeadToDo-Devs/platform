@@ -1,5 +1,5 @@
 {
-  "$schema": "https://clearhead.dev/schemas/v0.16.0/charter_metadata.schema.json",
+  "$schema": "https://clearhead.dev/schemas/charter_metadata.schema.json",
   "charter": {
     "id": "019c4f48-6441-75dd-b285-33718b9be996"
   },
@@ -75,9 +75,6 @@
     },
     "01a12c17-0320-7781-acee-d760d918d609": {
       "created": "2026-10-11T17:51:08.064Z"
-    },
-    "01a13441-7a82-78e0-90b5-9b6965b5f60e": {
-      "created": "2026-10-13T07:54:28.866Z"
     },
     "01a14e30-93a7-74b1-a7ef-bf2e16eebce5": {
       "created": "2026-10-18T08:46:08.807Z"

@@ -1,5 +1,5 @@
 {
-  "$schema": "https://clearhead.dev/schemas/v0.16.0/charter_metadata.schema.json",
+  "$schema": "https://clearhead.dev/schemas/charter_metadata.schema.json",
   "actions": {
     "01a119be-fdf5-7114-bace-b52fbbde6e2c": {
       "created": "2026-10-08T04:21:49.685Z"
@@ -9,6 +9,9 @@
     },
     "01a12e72-60cc-7fe2-a6aa-f9a6f1bf3518": {
       "created": "2026-10-12T04:50:10.252Z"
+    },
+    "01a13441-7a82-78e0-90b5-9b6965b5f60e": {
+      "created": "2026-10-13T07:54:28.866Z"
     },
     "01a19885-4668-7a73-bd29-8bc8a12b768c": {
       "created": "2026-11-01T19:10:33.576Z"
@@ -60,6 +63,21 @@
     },
     "01a2cfa4-26ca-71b6-946a-205e382361d9": {
       "created": "2027-01-01T05:06:11.274Z"
+    },
+    "01a2d5a1-6ba6-7204-a88e-c6bcead4ca08": {
+      "created": "2027-01-02T09:00:55.590Z"
+    },
+    "01a2d5a1-6bdc-7483-bf6d-e1bdfb1bae9c": {
+      "created": "2027-01-02T09:00:55.644Z"
+    },
+    "01a2d5a1-6c0d-76d0-89c7-1429cf6b2811": {
+      "created": "2027-01-02T09:00:55.693Z"
+    },
+    "01a2d5a1-6c3f-76e9-bd17-60bfdb3d2309": {
+      "created": "2027-01-02T09:00:55.743Z"
+    },
+    "01a2d5ab-40eb-706a-a3f7-3c1f4a36508f": {
+      "created": "2027-01-02T09:11:40.011Z"
     }
   },
   "notes": {
